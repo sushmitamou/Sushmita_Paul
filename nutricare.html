@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriCare — Sushmita Paul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #FFFFFF;
+      --bg-2:      #F5F5F3;
+      --surface:   #FFFFFF;
+      --border:    #E2E2DF;
+      --text:      #111111;
+      --text-2:    #555555;
+      --text-3:    #9A9A9A;
+      --accent:    #C8622A;
+      --green:     #1A7A4A;
+      --green-lt:  #ECFDF5;
+      --green-dk:  #14603B;
+      --radius:    14px;
+      --radius-lg: 22px;
+      --nav-h:     68px;
+      --max:       1040px;
+      --max-wide:  1280px;
+      --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      padding: 0 40px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-wide); margin: 0 auto; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; color: var(--text-2);
+      text-decoration: none; letter-spacing: 0.01em; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      font-size: 13px; font-weight: 600; color: var(--accent);
+      text-decoration: none; padding: 8px 18px;
+      border: 1px solid var(--accent); border-radius: 40px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-cta:hover { background: var(--accent); color: #fff; }
+    .nav-ham {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 6px;
+    }
+    .nav-ham span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.3s, opacity 0.2s; }
+    .nav-ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-ham.open span:nth-child(2) { opacity: 0; }
+    .nav-ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .nav-mob {
+      display: none; position: fixed; inset: 0; z-index: 700;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    }
+    .nav-mob.open { display: flex; }
+    .nav-mob a { font-size: 28px; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -0.03em; transition: color 0.2s; }
+    .nav-mob a:hover { color: var(--accent); }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-ham { display: flex; }
+    }
+
+    /* HERO */
+    .cs-hero { padding: calc(var(--nav-h) + 80px) 40px 80px; max-width: var(--max); margin: 0 auto; }
+    .cs-meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+    .cs-tag {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-2);
+      padding: 5px 12px;
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 40px;
+    }
+    .cs-title {
+      font-size: clamp(36px, 5vw, 66px);
+      font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 24px;
+    }
+    .cs-title em {
+      font-family: 'Fraunces', Georgia, serif;
+      font-style: italic; color: var(--green);
+    }
+    .cs-subtitle {
+      font-size: 18px; color: var(--text-2); line-height: 1.7;
+      max-width: 600px; margin-bottom: 52px;
+    }
+    .cs-info-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; background: var(--surface);
+    }
+    .cs-info-item { padding: 20px 24px; border-right: 1px solid var(--border); }
+    .cs-info-item:last-child { border-right: none; }
+    .cs-info-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 6px;
+    }
+    .cs-info-value { font-size: 14px; font-weight: 600; color: var(--text); }
+
+    /* PROJECT TYPE CALLOUT */
+    .cs-type-banner {
+      margin-bottom: 48px;
+      padding: 20px 28px;
+      background: var(--green-lt);
+      border: 1px solid #A7F3D0;
+      border-radius: var(--radius);
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .cs-type-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .cs-type-text { font-size: 14px; color: var(--green-dk); line-height: 1.65; }
+    .cs-type-text strong { font-weight: 600; display: block; margin-bottom: 4px; font-size: 15px; }
+
+    /* HERO IMAGE — full-width tinted cover */
+    .cs-hero-cover {
+      margin: 0 0 0; height: 480px;
+      background: linear-gradient(135deg, #0F5535 0%, #1A7A4A 40%, #2D9E6B 70%, #3BB87F 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .cs-hero-cover-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      max-width: var(--max-wide); width: 100%; padding: 0 60px;
+    }
+    .cs-hero-cover-card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius);
+      padding: 20px; color: #fff; text-align: center;
+    }
+    .cs-hero-cover-icon { font-size: 32px; margin-bottom: 12px; }
+    .cs-hero-cover-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; margin-bottom: 6px; }
+    .cs-hero-cover-value { font-size: 22px; font-weight: 600; }
+    .cs-hero-cover-sub { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+
+    /* SECTIONS */
+    .cs-section { padding: 80px 40px; max-width: var(--max); margin: 0 auto; }
+    .cs-section-bg { background: var(--bg-2); padding: 80px 40px; }
+    .cs-section-bg .cs-section-inner { max-width: var(--max); margin: 0 auto; }
+    .cs-section-green { background: var(--green); padding: 80px 40px; }
+    .cs-section-green .cs-section-inner { max-width: var(--max); margin: 0 auto; }
+
+    .cs-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    .cs-label-green { color: var(--green); }
+    .cs-h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 300; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 20px; }
+    .cs-h2 em { font-family: 'Fraunces', Georgia, serif; font-style: italic; }
+    .cs-p { font-size: 16px; color: var(--text-2); line-height: 1.8; margin-bottom: 16px; }
+    .cs-p strong { color: var(--text); font-weight: 600; }
+
+    .cs-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+
+    /* Principle cards with green accent */
+    .cs-principle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 36px; }
+    .cs-principle {
+      padding: 28px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .cs-principle:hover { border-color: var(--green); transform: translateY(-3px); }
+    .cs-principle-icon { font-size: 22px; margin-bottom: 14px; }
+    .cs-principle-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .cs-principle-desc { font-size: 13px; color: var(--text-2); line-height: 1.65; }
+
+    /* Decision cards */
+    .cs-decisions { display: flex; flex-direction: column; gap: 20px; margin-top: 36px; }
+    .cs-decision {
+      display: flex; gap: 20px; align-items: flex-start;
+      padding: 24px 28px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .cs-decision-num {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 28px; font-weight: 300; color: var(--border);
+      flex-shrink: 0; line-height: 1; min-width: 36px;
+    }
+    .cs-decision-body {}
+    .cs-decision-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .cs-decision-text { font-size: 14px; color: var(--text-2); line-height: 1.65; }
+    .cs-decision-choice {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--green);
+      margin-top: 10px;
+      padding: 4px 12px; background: var(--green-lt);
+      border-radius: 40px;
+    }
+
+    /* Image rows */
+    .cs-img-row { display: grid; gap: 16px; margin: 40px 0; }
+    .cs-img-row-2 { grid-template-columns: 1fr 1fr; }
+    .cs-img-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .cs-img-row img, .cs-img-solo img {
+      width: 100%; display: block; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    }
+    .cs-img-solo { margin: 40px 0; }
+    .cs-img-caption { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 10px; font-weight: 500; }
+
+    /* Stats */
+    .cs-stats-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; margin: 40px 0;
+    }
+    .cs-stat { padding: 28px 32px; background: var(--surface); border-right: 1px solid var(--border); text-align: center; }
+    .cs-stat:last-child { border-right: none; }
+    .cs-stat-num { font-size: 36px; font-weight: 300; letter-spacing: -0.04em; font-family: 'Fraunces', Georgia, serif; color: var(--green); line-height: 1; margin-bottom: 8px; }
+    .cs-stat-label { font-size: 13px; color: var(--text-2); }
+
+    /* Callout quote */
+    .cs-quote {
+      border-left: 3px solid var(--green);
+      padding: 20px 28px; margin: 32px 0;
+      background: var(--green-lt); border-radius: 0 var(--radius) var(--radius) 0;
+    }
+    .cs-quote p { font-size: 16px; font-style: italic; color: var(--text-2); line-height: 1.7; }
+
+    /* Colour showcase */
+    .cs-colour-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0; }
+    .cs-colour-swatch { flex: 1 1 100px; min-width: 100px; }
+    .cs-colour-block { height: 72px; border-radius: var(--radius); margin-bottom: 10px; }
+    .cs-colour-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .cs-colour-hex { font-size: 11px; color: var(--text-3); font-family: monospace; }
+
+    /* Outcome */
+    .cs-outcome {
+      background: var(--green); border-radius: var(--radius-lg);
+      padding: 56px; color: #fff; margin: 40px 0;
+    }
+    .cs-outcome h3 { font-size: 28px; font-weight: 300; letter-spacing: -0.02em; margin-bottom: 24px; }
+    .cs-outcome h3 em { font-family: 'Fraunces', serif; font-style: italic; }
+    .cs-outcome-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .cs-outcome-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: 15px; color: rgba(255,255,255,0.88); line-height: 1.6;
+    }
+    .cs-outcome-list li::before { content: '✓'; font-weight: 700; color: #6EE7B7; flex-shrink: 0; margin-top: 1px; }
+
+    /* Bottom nav */
+    .cs-nav-cases { padding: 64px 40px; border-top: 1px solid var(--border); background: var(--bg); }
+    .cs-nav-cases-inner {
+      max-width: var(--max); margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 24px; flex-wrap: wrap;
+    }
+    .cs-next-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+    .cs-next-link {
+      font-size: 22px; font-weight: 600; color: var(--text);
+      text-decoration: none; display: flex; align-items: center; gap: 8px;
+      transition: color var(--transition);
+    }
+    .cs-next-link:hover { color: var(--accent); }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+
+    @media (max-width: 900px) {
+      .cs-2col { grid-template-columns: 1fr; gap: 40px; }
+      .cs-info-row { grid-template-columns: repeat(2, 1fr); }
+      .cs-info-item:nth-child(2) { border-right: none; }
+      .cs-info-item:nth-child(3), .cs-info-item:nth-child(4) { border-top: 1px solid var(--border); }
+      .cs-img-row-2, .cs-img-row-3 { grid-template-columns: 1fr; }
+      .cs-principle-grid { grid-template-columns: 1fr; }
+      .cs-stats-strip { grid-template-columns: 1fr; }
+      .cs-stat { border-right: none; border-bottom: 1px solid var(--border); }
+      .cs-stat:last-child { border-bottom: none; }
+      .cs-outcome { padding: 36px; }
+      .cs-hero-cover { height: auto; padding: 60px 24px; }
+      .cs-hero-cover-grid { grid-template-columns: 1fr; padding: 0; gap: 16px; }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 0 20px; }
+      .cs-hero, .cs-section { padding-left: 20px; padding-right: 20px; }
+      .cs-section-bg, .cs-section-green { padding-left: 20px; padding-right: 20px; }
+      .cs-nav-cases { padding-left: 20px; padding-right: 20px; }
+      .cs-info-row { grid-template-columns: 1fr; }
+      .cs-info-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .cs-decision { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">S<span>.</span>Paul</a>
+      <ul class="nav-links">
+        <li><a href="index.html#work">Case Studies</a></li>
+        <li><a href="gallery.html">UI Gallery</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+      <a href="index.html#contact" class="nav-cta">Let's Talk</a>
+      <button class="nav-ham" id="navHam" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-mob" id="navMob">
+    <a href="index.html#work">Case Studies</a>
+    <a href="gallery.html">UI Gallery</a>
+    <a href="research.html">Research</a>
+    <a href="about.html">About</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="cs-hero">
+    <div class="cs-meta-tags reveal">
+      <span class="cs-tag">Healthcare</span>
+      <span class="cs-tag">Visual Design</span>
+      <span class="cs-tag">UI System</span>
+      <span class="cs-tag">Component Design</span>
+    </div>
+    <h1 class="cs-title reveal reveal-d1">
+      NutriCare —<br><em>Health & Wellness App UI</em>
+    </h1>
+    <p class="cs-subtitle reveal reveal-d2">
+      A visual design–focused project exploring interface aesthetics, layout systems, and component design for a health and nutrition tracking application.
+    </p>
+
+    <div class="cs-type-banner reveal reveal-d2">
+      <div class="cs-type-icon">🎨</div>
+      <div class="cs-type-text">
+        <strong>About this project</strong>
+        This is a visual and UI design–focused case study. The work centres on interface aesthetics, design system decisions, layout structure, and component consistency — rather than a full UX research cycle. It demonstrates visual craft, design language development, and systematic UI thinking.
+      </div>
+    </div>
+
+    <div class="cs-info-row reveal reveal-d3">
+      <div class="cs-info-item">
+        <div class="cs-info-label">Type</div>
+        <div class="cs-info-value">Visual Design · UI</div>
+      </div>
+      <div class="cs-info-item">
+        <div class="cs-info-label">Domain</div>
+        <div class="cs-info-value">Healthcare · Wellness</div>
+      </div>
+      <div class="cs-info-item">
+        <div class="cs-info-label">Focus</div>
+        <div class="cs-info-value">UI System · Components</div>
+      </div>
+      <div class="cs-info-item">
+        <div class="cs-info-label">Tools</div>
+        <div class="cs-info-value">Figma · FigJam</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-WIDTH HERO VISUAL -->
+  <div class="cs-hero-cover reveal">
+    <div class="cs-hero-cover-grid">
+      <div class="cs-hero-cover-card">
+        <div class="cs-hero-cover-icon">🥗</div>
+        <div class="cs-hero-cover-label">Core Goal</div>
+        <div class="cs-hero-cover-value">Calm, Trusted UI</div>
+        <div class="cs-hero-cover-sub">A visual language that feels<br>safe and approachable</div>
+      </div>
+      <div class="cs-hero-cover-card">
+        <div class="cs-hero-cover-icon">🧩</div>
+        <div class="cs-hero-cover-label">System Size</div>
+        <div class="cs-hero-cover-value">30+ Components</div>
+        <div class="cs-hero-cover-sub">Fully reusable, auto-layout,<br>responsive-ready</div>
+      </div>
+      <div class="cs-hero-cover-card">
+        <div class="cs-hero-cover-icon">📱</div>
+        <div class="cs-hero-cover-label">Coverage</div>
+        <div class="cs-hero-cover-value">5 Key Screens</div>
+        <div class="cs-hero-cover-sub">Dashboard · Log · Explore<br>Goals · Profile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="cs-section">
+    <div class="cs-2col">
+      <div>
+        <div class="cs-label cs-label-green reveal">The Brief</div>
+        <h2 class="cs-h2 reveal reveal-d1">Health apps that <em>earn your trust</em></h2>
+      </div>
+      <div>
+        <p class="cs-p reveal">
+          Health and nutrition apps have a visual problem. Most feel either <strong>clinical and cold</strong> — sterile white, aggressive alerts, anxiety-inducing progress bars — or overly gamified, sacrificing clarity for engagement mechanics.
+        </p>
+        <p class="cs-p reveal reveal-d1">
+          NutriCare was a self-directed visual design exploration: could I design a wellness app interface that felt <strong>calm, clear, and genuinely trustworthy</strong>? One that gives users real information without stress — and looks considered and modern doing it?
+        </p>
+        <div class="cs-quote reveal reveal-d2">
+          <p>"I stop using health apps because they make me feel guilty, not supported. I want something that helps me, not judges me."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="cs-section-bg">
+    <div class="cs-section-inner">
+      <div class="cs-stats-strip reveal">
+        <div class="cs-stat">
+          <div class="cs-stat-num">5</div>
+          <div class="cs-stat-label">Core screen flows designed</div>
+        </div>
+        <div class="cs-stat">
+          <div class="cs-stat-num">30<span style="font-size:20px;">+</span></div>
+          <div class="cs-stat-label">Reusable UI components built</div>
+        </div>
+        <div class="cs-stat">
+          <div class="cs-stat-num">1</div>
+          <div class="cs-stat-label">Unified, intentional design language</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGN PRINCIPLES -->
+  <div class="cs-section">
+    <div class="cs-label cs-label-green reveal">Design Principles</div>
+    <h2 class="cs-h2 reveal reveal-d1">Four principles that <em>shaped every decision</em></h2>
+    <p class="cs-p reveal reveal-d2" style="max-width:540px;">
+      Before touching colour or type, I defined the design principles for NutriCare. Every visual choice traces back to one of these.
+    </p>
+    <div class="cs-principle-grid">
+      <div class="cs-principle reveal">
+        <div class="cs-principle-icon">🤍</div>
+        <div class="cs-principle-title">Calm over clinical</div>
+        <p class="cs-principle-desc">Warm neutrals and generous white space replace the cold, sterile aesthetic common to health apps. The interface should feel like a trusted friend, not a medical chart.</p>
+      </div>
+      <div class="cs-principle reveal reveal-d1">
+        <div class="cs-principle-icon">🎯</div>
+        <div class="cs-principle-title">One thing at a time</div>
+        <p class="cs-principle-desc">Every screen has a single primary action. Information is surfaced progressively — not all at once. Complexity is hidden until the user needs it.</p>
+      </div>
+      <div class="cs-principle reveal reveal-d2">
+        <div class="cs-principle-icon">🌿</div>
+        <div class="cs-principle-title">Nature-informed palette</div>
+        <p class="cs-principle-desc">Greens, warm creams, and muted terracottas reference food and wellness naturally — avoiding the synthetic neons or overly branded blues that dominate the category.</p>
+      </div>
+      <div class="cs-principle reveal reveal-d3">
+        <div class="cs-principle-icon">🔲</div>
+        <div class="cs-principle-title">System thinking</div>
+        <p class="cs-principle-desc">Every component is built for reuse. Tokens drive colour and spacing. This isn't a single screen — it's the start of a scalable design language.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL LANGUAGE -->
+  <div class="cs-section-bg">
+    <div class="cs-section-inner">
+      <div class="cs-label cs-label-green reveal">Visual Language</div>
+      <h2 class="cs-h2 reveal reveal-d1">Colour, type, and <em>the feeling I was after</em></h2>
+      <p class="cs-p reveal reveal-d2" style="max-width:540px;">
+        The visual language was built to communicate trust, warmth, and clarity simultaneously. Every token is purposeful.
+      </p>
+
+      <div class="cs-colour-row reveal reveal-d2">
+        <div class="cs-colour-swatch">
+          <div class="cs-colour-block" style="background:#1A7A4A;"></div>
+          <div class="cs-colour-name">Forest Green</div>
+          <div class="cs-colour-hex">#1A7A4A</div>
+        </div>
+        <div class="cs-colour-swatch">
+          <div class="cs-colour-block" style="background:#3BB87F;"></div>
+          <div class="cs-colour-name">Leaf Green</div>
+          <div class="cs-colour-hex">#3BB87F</div>
+        </div>
+        <div class="cs-colour-swatch">
+          <div class="cs-colour-block" style="background:#ECFDF5; border:1px solid #A7F3D0;"></div>
+          <div class="cs-colour-name">Mint Tint</div>
+          <div class="cs-colour-hex">#ECFDF5</div>
+        </div>
+        <div class="cs-colour-swatch">
+          <div class="cs-colour-block" style="background:#F8F6F2; border:1px solid #E6E2DA;"></div>
+          <div class="cs-colour-name">Warm Cream</div>
+          <div class="cs-colour-hex">#F8F6F2</div>
+        </div>
+        <div class="cs-colour-swatch">
+          <div class="cs-colour-block" style="background:#C8622A;"></div>
+          <div class="cs-colour-name">Terracotta</div>
+          <div class="cs-colour-hex">#C8622A</div>
+        </div>
+        <div class="cs-colour-swatch">
+          <div class="cs-colour-block" style="background:#111110;"></div>
+          <div class="cs-colour-name">Near Black</div>
+          <div class="cs-colour-hex">#111110</div>
+        </div>
+      </div>
+
+      <div class="cs-2col" style="margin-top:48px;">
+        <div class="reveal">
+          <h3 style="font-size:18px; font-weight:600; margin-bottom:16px; color:var(--text);">Typography system</h3>
+          <p class="cs-p" style="margin-bottom:12px;">
+            <strong>Inter</strong> for body and UI text — the most readable, functional sans-serif for data-dense interfaces.
+          </p>
+          <p class="cs-p">
+            <strong>Fraunces</strong> (serif, italic) for section headings and feature callouts — adding warmth and personality without sacrificing clarity.
+          </p>
+          <p class="cs-p" style="margin-top:4px;">Scale: 11 / 13 / 15 / 18 / 24 / 32 / 44px — with 1.2 heading and 1.7 body line heights.</p>
+        </div>
+        <div class="reveal reveal-d1">
+          <h3 style="font-size:18px; font-weight:600; margin-bottom:16px; color:var(--text);">Spacing & radius</h3>
+          <p class="cs-p">
+            4px base grid. Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64px.
+          </p>
+          <p class="cs-p">
+            Border radius: 8px (chips), 14px (cards), 22px (feature sections), 40px (pills and CTAs).
+          </p>
+          <p class="cs-p">
+            Consistent radius language creates a rounded, approachable feel without being childlike.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY DESIGN DECISIONS -->
+  <div class="cs-section">
+    <div class="cs-label cs-label-green reveal">Design Decisions</div>
+    <h2 class="cs-h2 reveal reveal-d1">The <em>why</em> behind each choice</h2>
+    <p class="cs-p reveal reveal-d2" style="max-width:520px;">
+      Good visual design isn't decoration — it's a series of intentional decisions. Here are the most important ones I made for NutriCare.
+    </p>
+    <div class="cs-decisions">
+      <div class="cs-decision reveal">
+        <div class="cs-decision-num">01</div>
+        <div class="cs-decision-body">
+          <div class="cs-decision-title">Warm background, not pure white</div>
+          <div class="cs-decision-text">Pure white creates glare and feels clinical. A warm cream (#F8F6F2) immediately signals that this is a wellness space — calming and approachable. Every surface layer steps slightly cooler to create natural depth without shadows.</div>
+          <div class="cs-decision-choice">✓ Chosen: #F8F6F2 warm cream base</div>
+        </div>
+      </div>
+      <div class="cs-decision reveal reveal-d1">
+        <div class="cs-decision-num">02</div>
+        <div class="cs-decision-body">
+          <div class="cs-decision-title">Progress shown as progress, not a deficit</div>
+          <div class="cs-decision-text">Most nutrition apps show how far you are from a goal — emphasising what's missing. NutriCare's UI shows how far you've come, using fills that grow rather than gaps that remain. Positive framing reduces anxiety and increases engagement.</div>
+          <div class="cs-decision-choice">✓ Chosen: fill-forward progress indicators</div>
+        </div>
+      </div>
+      <div class="cs-decision reveal reveal-d2">
+        <div class="cs-decision-num">03</div>
+        <div class="cs-decision-body">
+          <div class="cs-decision-title">One accent colour, used sparingly</div>
+          <div class="cs-decision-text">Forest green (#1A7A4A) is the single accent — used only for primary actions, active states, and key data points. Terracotta appears only for warnings or secondary highlights. Everything else is neutral. Restraint creates impact.</div>
+          <div class="cs-decision-choice">✓ Chosen: single accent system with strict usage rules</div>
+        </div>
+      </div>
+      <div class="cs-decision reveal reveal-d3">
+        <div class="cs-decision-num">04</div>
+        <div class="cs-decision-body">
+          <div class="cs-decision-title">Cards over lists for food logging</div>
+          <div class="cs-decision-text">List views feel like admin. Card-based layouts with imagery and clear nutrient tags make logging feel like exploration, not data entry. Users engage more when the experience feels light and visual.</div>
+          <div class="cs-decision-choice">✓ Chosen: card layout with visual hierarchy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT SYSTEM -->
+  <div class="cs-section-bg">
+    <div class="cs-section-inner">
+      <div class="cs-label cs-label-green reveal">Component System</div>
+      <h2 class="cs-h2 reveal reveal-d1">Built to scale, <em>not just to look good</em></h2>
+      <p class="cs-p reveal reveal-d2" style="max-width:560px;">
+        Every component uses Figma auto-layout with defined padding, gap, and size properties. Components are named and structured to map directly to a frontend component library — reflecting my development background.
+      </p>
+
+      <div class="cs-2col reveal reveal-d2" style="margin-top:40px;">
+        <div>
+          <h3 style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:16px;">Core components</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> NutritionCard — daily summary with macro rings</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> FoodLogItem — name, calories, macros, portion</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> GoalProgress — fill-forward progress bar</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> MealSection — breakfast/lunch/dinner grouping</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> ExploreCard — recipe discovery card with tags</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> TabBar — bottom nav with active states</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:16px;">Design tokens</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> <code style="font-size:12px;background:#fff;padding:2px 8px;border-radius:4px;border:1px solid var(--border);">color/primary</code> — Forest Green #1A7A4A</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> <code style="font-size:12px;background:#fff;padding:2px 8px;border-radius:4px;border:1px solid var(--border);">color/bg</code> — Warm Cream #F8F6F2</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> <code style="font-size:12px;background:#fff;padding:2px 8px;border-radius:4px;border:1px solid var(--border);">spacing/base</code> — 4px grid</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> <code style="font-size:12px;background:#fff;padding:2px 8px;border-radius:4px;border:1px solid var(--border);">radius/card</code> — 14px</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> <code style="font-size:12px;background:#fff;padding:2px 8px;border-radius:4px;border:1px solid var(--border);">type/body</code> — Inter 16px / 1.7</li>
+            <li style="font-size:14px;color:var(--text-2);display:flex;gap:10px;align-items:center;"><span style="color:var(--green);font-weight:700;">→</span> <code style="font-size:12px;background:#fff;padding:2px 8px;border-radius:4px;border:1px solid var(--border);">shadow/card</code> — 0 2px 20px rgba(0,0,0,.06)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN WALKTHROUGHS -->
+  <div class="cs-section">
+    <div class="cs-label cs-label-green reveal">Screen Walkthroughs</div>
+    <h2 class="cs-h2 reveal reveal-d1">Five screens, <em>every decision justified</em></h2>
+    <p class="cs-p reveal reveal-d2" style="max-width:560px;">
+      Each screen is designed to solve a specific user moment — from landing on the app each morning to discovering new meal ideas. Here's the intent behind each one.
+    </p>
+
+    <!-- Dashboard -->
+    <div style="margin-top:48px;">
+      <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:20px;" class="reveal">
+        <span style="font-family:'Fraunces',serif;font-style:italic;font-size:40px;font-weight:300;color:var(--border);">01</span>
+        <h3 style="font-size:20px;font-weight:600;color:var(--text);">Dashboard — the morning view</h3>
+      </div>
+      <p class="cs-p reveal reveal-d1" style="max-width:600px;">The first screen a user sees each day. Shows today's calorie progress, macro breakdown, a quick-add shortcut, and an encouraging summary message. Density is low intentionally — this is a check-in, not a deep-dive.</p>
+    </div>
+
+    <!-- Log -->
+    <div style="margin-top:48px;">
+      <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:20px;" class="reveal">
+        <span style="font-family:'Fraunces',serif;font-style:italic;font-size:40px;font-weight:300;color:var(--border);">02</span>
+        <h3 style="font-size:20px;font-weight:600;color:var(--text);">Log — quick and frictionless</h3>
+      </div>
+      <p class="cs-p reveal reveal-d1" style="max-width:600px;">Logging food is the most repeated action in a nutrition app. The log screen is optimised for speed — search with instant suggestions, recent items surfaced at top, scan barcode shortcut visible without scrolling.</p>
+    </div>
+
+    <!-- Explore -->
+    <div style="margin-top:48px;">
+      <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:20px;" class="reveal">
+        <span style="font-family:'Fraunces',serif;font-style:italic;font-size:40px;font-weight:300;color:var(--border);">03</span>
+        <h3 style="font-size:20px;font-weight:600;color:var(--text);">Explore — discovery without overwhelm</h3>
+      </div>
+      <p class="cs-p reveal reveal-d1" style="max-width:600px;">A curated recipe and meal discovery feed. Cards show calories, prep time, and dietary tags at a glance. Filtering is a single horizontal chip row — visible, fast, not buried in a modal.</p>
+    </div>
+
+    <!-- Goals -->
+    <div style="margin-top:48px;">
+      <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:20px;" class="reveal">
+        <span style="font-family:'Fraunces',serif;font-style:italic;font-size:40px;font-weight:300;color:var(--border);">04</span>
+        <h3 style="font-size:20px;font-weight:600;color:var(--text);">Goals — positive progress framing</h3>
+      </div>
+      <p class="cs-p reveal reveal-d1" style="max-width:600px;">Weekly and daily goals displayed as fill-forward progress — emphasising what's achieved, not what's lacking. Streaks and gentle encouragement copy replace aggressive gamification.</p>
+    </div>
+
+    <!-- Profile -->
+    <div style="margin-top:48px; margin-bottom:20px;">
+      <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:20px;" class="reveal">
+        <span style="font-family:'Fraunces',serif;font-style:italic;font-size:40px;font-weight:300;color:var(--border);">05</span>
+        <h3 style="font-size:20px;font-weight:600;color:var(--text);">Profile — clear, non-judgmental data</h3>
+      </div>
+      <p class="cs-p reveal reveal-d1" style="max-width:600px;">Summary stats, dietary preferences, and notification controls in a clean, list-free layout. Data is shown as insight, not scorecard.</p>
+    </div>
+  </div>
+
+  <!-- OUTCOME -->
+  <div class="cs-section">
+    <div class="cs-outcome reveal">
+      <h3>What NutriCare <em>demonstrates</em></h3>
+      <ul class="cs-outcome-list">
+        <li>A complete, intentional visual language — from colour tokens to component architecture — built for a healthcare context</li>
+        <li>Principled design decisions: every visual choice traces back to a defined user goal or emotional target</li>
+        <li>Scalable component system with Figma auto-layout, named tokens, and developer-ready specs</li>
+        <li>Sensitivity to domain context — health and wellness UI requires a different visual register than SaaS or e-commerce</li>
+        <li>Ability to create standalone, polished UI design work outside of a full research cycle</li>
+      </ul>
+    </div>
+
+    <div class="cs-2col" style="margin-top:48px;">
+      <div>
+        <div class="cs-label cs-label-green reveal">Reflection</div>
+        <h3 class="cs-h2 reveal reveal-d1">Visual design <em>is strategic</em></h3>
+      </div>
+      <div>
+        <p class="cs-p reveal">
+          NutriCare was a reminder that visual design is never just aesthetics. Every colour I chose signals something. Every spacing decision communicates priority. Every component structure reflects how I think code will consume it.
+        </p>
+        <p class="cs-p reveal reveal-d1">
+          Coming from a frontend background, I can't help but think in components and tokens. That shows in the systematisation of this work — and it's precisely what makes design-to-development handoff smooth in production environments.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="cs-nav-cases">
+    <div class="cs-nav-cases-inner">
+      <div>
+        <div class="cs-next-label">Previous Case Study</div>
+        <a href="expertly.html" class="cs-next-link">← Expertly Platform</a>
+      </div>
+      <div style="text-align:right;">
+        <div class="cs-next-label">Back to work</div>
+        <a href="index.html#work" class="cs-next-link">All Projects →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ham = document.getElementById('navHam');
+    const mob = document.getElementById('navMob');
+    if (ham && mob) {
+      ham.addEventListener('click', () => {
+        ham.classList.toggle('open');
+        mob.classList.toggle('open');
+        document.body.style.overflow = mob.classList.contains('open') ? 'hidden' : '';
+      });
+      mob.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          ham.classList.remove('open');
+          mob.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+      });
+    }
+
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
+    reveals.forEach(el => observer.observe(el));
+    document.querySelectorAll('.cs-hero .reveal, .cs-hero-cover.reveal').forEach(el => {
+      setTimeout(() => el.classList.add('visible'), 80);
+    });
+  </script>
+</body>
+</html>

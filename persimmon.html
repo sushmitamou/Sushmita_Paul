@@ -1,0 +1,1772 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persimmon Homes · Sushmita Paul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
+
+    :root {
+      --bg:        #F7F6F4;
+      --surface:   #FFFFFF;
+      --ink:       #0C0C0C;
+      --body:      #2C2C2C;
+      --mid:       #6A6A6A;
+      --muted:     #A8A8A4;
+      --border:    #E4E3DF;
+      --border-md: #C8C7C2;
+      --accent:    #E07030;
+      --accent-lt: #FEF1E7;
+      --dark:      #111111;
+      --nav-h:     72px;
+      --max:       1280px;
+      --gutter:    80px;
+      --ease:      cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-std:  cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Cursor */
+    .c-dot {
+      width: 6px; height: 6px; background: var(--accent);
+      border-radius: 50%; position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+    .c-ring {
+      width: 32px; height: 32px;
+      border: 1.5px solid rgba(12,12,12,0.22);
+      border-radius: 50%; position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s var(--ease), height 0.3s var(--ease), border-color 0.25s;
+      will-change: transform;
+    }
+    .c-ring.expand { width: 52px; height: 52px; border-color: var(--accent); }
+    @media (hover: none) { .c-dot, .c-ring { display: none; } body { cursor: auto; } }
+
+    /* Scroll progress */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: var(--accent); z-index: 9997;
+      width: 0%; transition: width 0.1s linear;
+    }
+
+    /* Nav */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      padding: 0 var(--gutter);
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s var(--ease-std), border-color 0.4s;
+    }
+    .nav.stuck {
+      background: rgba(247,246,244,0.93);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-color: var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max); margin: 0 auto; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 15px; font-weight: 800; color: var(--ink);
+      letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo-mark {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+      transition: transform 0.4s var(--ease);
+    }
+    .nav-logo:hover .nav-logo-mark { transform: scale(1.5); }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; color: var(--mid);
+      text-decoration: none; letter-spacing: 0.01em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      font-size: 13px; font-weight: 600; color: var(--accent);
+      text-decoration: none; padding: 8px 20px;
+      border: 1.5px solid var(--accent); border-radius: 100px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-cta:hover { background: var(--accent); color: #fff; }
+    .nav-ham {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: none; padding: 6px;
+    }
+    .nav-ham span { display: block; width: 22px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.3s var(--ease), opacity 0.2s; }
+    .nav-ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-ham.open span:nth-child(2) { opacity: 0; }
+    .nav-ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .nav-mob {
+      display: none; position: fixed; inset: 0; z-index: 700;
+      background: rgba(247,246,244,0.97); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    }
+    .nav-mob.open { display: flex; }
+    .nav-mob a { font-size: 28px; font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.03em; transition: color 0.2s; }
+    .nav-mob a:hover { color: var(--accent); }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-ham { display: flex; }
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+    .reveal-d5 { transition-delay: 0.5s; }
+
+    /* Shared layout */
+    .sec { padding: 96px var(--gutter); }
+    .sec-white { background: var(--surface); }
+    .sec-bg { background: var(--bg); }
+    .sec-dark { background: var(--dark); }
+    .sec-inner { max-width: var(--max); margin: 0 auto; }
+
+    /* Typography */
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 16px; display: block;
+    }
+    .eyebrow-muted { color: var(--muted); }
+    .sec-h {
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+      color: var(--ink); margin-bottom: 18px;
+    }
+    .sec-h-light { color: #FFFFFF; }
+    .sec-body {
+      font-size: 16px; line-height: 1.78; color: var(--mid);
+    }
+    .sec-body strong { color: var(--body); font-weight: 600; }
+    .sec-body-light { color: rgba(255,255,255,0.6); }
+    .max-prose { max-width: 600px; }
+
+    /* Grid */
+    .col2 { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+    .col3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .col4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+
+    /* Hero */
+    .cs-hero {
+      padding-top: calc(var(--nav-h) + 80px);
+      background: var(--surface);
+    }
+    .hero-inner {
+      max-width: var(--max); margin: 0 auto;
+      padding: 0 var(--gutter) 64px;
+    }
+    .cs-num {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 28px; display: flex; align-items: center; gap: 12px;
+    }
+    .cs-num::before {
+      content: ''; width: 32px; height: 1px; background: var(--border-md); display: block;
+    }
+    .cs-title {
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 800; letter-spacing: -0.045em; line-height: 1.0;
+      color: var(--ink); margin-bottom: 24px;
+    }
+    .cs-title .accent { color: var(--accent); }
+    .cs-sub {
+      font-size: 17px; line-height: 1.75; color: var(--mid);
+      max-width: 640px; margin-bottom: 48px;
+    }
+    .meta-bar {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      border: 1px solid var(--border);
+      border-radius: 6px; overflow: hidden;
+      background: var(--bg);
+    }
+    .meta-cell {
+      padding: 20px 24px;
+      border-right: 1px solid var(--border);
+    }
+    .meta-cell:last-child { border-right: none; }
+    .meta-lbl {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    .meta-val {
+      font-size: 14px; font-weight: 600; color: var(--ink);
+    }
+
+    /* Cover image */
+    .cs-cover { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+    .cs-cover img {
+      width: 100%; display: block;
+      height: 500px; object-fit: cover;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid var(--border); border-bottom: none;
+      cursor: zoom-in;
+    }
+
+    /* Stats strip */
+    .stats-strip { background: var(--dark); padding: 0 var(--gutter); }
+    .stats-strip-inner {
+      max-width: var(--max); margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4,1fr);
+    }
+    .stat-item {
+      padding: 44px 36px;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+    .stat-item:first-child { padding-left: 0; }
+    .stat-item:last-child { border-right: none; }
+    .stat-n {
+      font-size: clamp(32px, 3.5vw, 48px); font-weight: 800;
+      letter-spacing: -0.04em; color: var(--surface); line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-n .a { color: var(--accent); }
+    .stat-l { font-size: 12px; color: rgba(255,255,255,0.38); line-height: 1.55; }
+
+    /* Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 28px;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.07); }
+    .card-icon { font-size: 22px; margin-bottom: 14px; }
+    .card-head { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .card-body { font-size: 13px; color: var(--mid); line-height: 1.7; }
+
+    .card-dark {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 28px;
+      transition: background 0.25s;
+    }
+    .card-dark:hover { background: rgba(255,255,255,0.09); }
+    .card-dark .card-head { color: #FFFFFF; }
+    .card-dark .card-body { color: rgba(255,255,255,0.55); }
+
+    /* Images */
+    .img-solo { margin: 36px 0; }
+    .img-solo img {
+      width: 100%; display: block; border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+      cursor: zoom-in;
+      transition: transform 0.3s var(--ease);
+    }
+    .img-solo img:hover { transform: scale(1.005); }
+    .img-cap {
+      font-size: 12px; color: var(--muted); text-align: center;
+      margin-top: 12px; font-weight: 500;
+    }
+    .img-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 36px 0; }
+    .img-grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin: 36px 0; }
+    .img-grid-2 img, .img-grid-3 img {
+      width: 100%; display: block; border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: transform 0.3s var(--ease);
+    }
+    .img-grid-2 img:hover, .img-grid-3 img:hover { transform: scale(1.02); }
+    .img-lbl {
+      font-size: 11px; color: var(--muted); text-align: center;
+      margin-top: 8px; font-weight: 500;
+    }
+
+    /* Quote */
+    .blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 18px 24px; margin: 28px 0;
+      background: var(--accent-lt); border-radius: 0 8px 8px 0;
+    }
+    .blockquote p {
+      font-size: 15px; font-weight: 500; color: var(--body); line-height: 1.7;
+      margin-bottom: 8px;
+    }
+    .blockquote cite {
+      font-size: 12px; color: var(--mid); font-style: normal; font-weight: 600;
+    }
+
+    /* Wants / Pains */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+    .list-block { padding: 28px; border-radius: 8px; }
+    .list-block.wants {
+      background: rgba(224,112,48,0.06); border: 1px solid rgba(224,112,48,0.22);
+    }
+    .list-block.pains { background: #FEF2F2; border: 1px solid #FECACA; }
+    .list-block-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .list-block.wants .list-block-title { color: var(--accent); }
+    .list-block.pains .list-block-title { color: #991B1B; }
+    .list-block ul { display: flex; flex-direction: column; gap: 10px; }
+    .list-block li {
+      font-size: 13px; color: var(--mid); line-height: 1.6;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .list-block.wants li::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+    .list-block.pains li::before { content: '✕'; color: #991B1B; font-weight: 700; flex-shrink: 0; }
+
+    /* Accordion */
+    .acc-group { display: flex; flex-direction: column; gap: 10px; margin-top: 32px; }
+    .acc-item {
+      border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+      background: var(--surface);
+      transition: border-color 0.2s;
+    }
+    .acc-item.open { border-color: var(--accent); }
+    .acc-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 22px; cursor: pointer;
+      font-size: 14px; font-weight: 600; color: var(--ink);
+      transition: background 0.2s;
+    }
+    .acc-head:hover { background: var(--bg); }
+    .acc-item.open .acc-head { background: var(--accent-lt); }
+    .acc-arrow {
+      font-size: 11px; color: var(--muted);
+      transition: transform 0.25s var(--ease);
+      flex-shrink: 0; margin-left: 12px;
+    }
+    .acc-item.open .acc-arrow { transform: rotate(180deg); }
+    .acc-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s var(--ease), padding 0.2s;
+      padding: 0 22px;
+    }
+    .acc-item.open .acc-body { max-height: 1400px; padding: 4px 22px 22px; }
+    .acc-body p { font-size: 14px; color: var(--mid); line-height: 1.78; margin-bottom: 10px; }
+    .acc-body ul { padding-left: 20px; list-style: disc; }
+    .acc-body li { font-size: 14px; color: var(--mid); line-height: 1.7; margin-bottom: 6px; }
+    .acc-body li strong { color: var(--body); font-weight: 600; }
+
+    /* Persona cards, vertical layout */
+    .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+    .persona-card {
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.2s;
+    }
+    .persona-card:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,0,0,0.08); }
+    .persona-card.open { border-color: var(--accent); }
+    .persona-img-col { width: 100%; background: #f0ece8; overflow: hidden; border-bottom: 1px solid var(--border); position: relative; }
+    .persona-img {
+      width: 100%; height: auto;
+      object-fit: contain; display: block;
+      cursor: zoom-in; transition: opacity 0.25s;
+    }
+    .persona-img:hover { opacity: 0.88; }
+    .persona-zoom-hint { position: absolute; bottom: 10px; right: 12px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(0,0,0,0.35); background: rgba(255,255,255,0.72); padding: 3px 8px; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+    .persona-img-col:hover .persona-zoom-hint { opacity: 1; }
+    .persona-body { padding: 24px; flex: 1; }
+    .persona-name { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .persona-role { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 14px; }
+    .persona-quote {
+      font-size: 13px; color: var(--mid);
+      border-left: 2px solid var(--accent); padding-left: 12px;
+      line-height: 1.65; margin-bottom: 16px;
+    }
+    .persona-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      padding: 4px 10px;
+      background: var(--accent-lt);
+      border-radius: 40px;
+    }
+    .persona-toggle-btn {
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      background: none; border: none; cursor: pointer;
+      padding: 4px 0; margin-top: 14px; display: block;
+    }
+    .persona-expand {
+      display: none; margin-top: 16px;
+      border-top: 1px solid var(--border); padding-top: 16px;
+    }
+    .persona-card.open .persona-expand { display: block; }
+    .persona-sec-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 8px; margin-top: 14px;
+    }
+    .persona-expand ul { display: flex; flex-direction: column; gap: 5px; }
+    .persona-expand li {
+      font-size: 13px; color: var(--mid); line-height: 1.65;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .persona-expand li::before { content: '·'; color: var(--accent); flex-shrink: 0; }
+    .persona-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+    .persona-meta-item { font-size: 12px; color: var(--mid); }
+    .persona-meta-item strong { color: var(--body); font-weight: 600; display: block; }
+
+    /* Competitor table */
+    .comp-scroll {
+      overflow-x: auto; margin: 36px 0;
+      border: 1px solid var(--border); border-radius: 8px;
+    }
+    .comp-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    .comp-table th {
+      padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--ink); color: #fff;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .comp-table th:last-child { border-right: none; }
+    .comp-table td {
+      padding: 12px 16px; font-size: 13px; color: var(--mid);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      vertical-align: top; line-height: 1.55;
+    }
+    .comp-table td:last-child { border-right: none; }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table tr:nth-child(even) td { background: var(--bg); }
+    .comp-table .row-head { font-weight: 600; color: var(--ink); font-size: 12px; white-space: nowrap; }
+    .comp-weak { color: #991B1B; }
+    .comp-strong { color: #166534; }
+
+    /* Process timeline */
+    .timeline { position: relative; padding-left: 48px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 12px; top: 8px; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--border));
+    }
+    .tl-step { position: relative; padding-bottom: 44px; }
+    .tl-step:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute; left: -42px; top: 2px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--surface); border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; z-index: 1;
+      transition: background 0.25s;
+    }
+    .tl-step:hover .tl-dot { background: var(--accent-lt); }
+    .tl-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+    }
+    .tl-title {
+      font-size: 18px; font-weight: 700; color: var(--ink);
+      letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .tl-body { font-size: 13px; color: var(--mid); line-height: 1.75; max-width: 560px; margin-bottom: 12px; }
+    .tl-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tl-tag {
+      font-size: 11px; font-weight: 600; color: var(--mid);
+      padding: 3px 10px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 40px;
+    }
+
+    /* Outcome banner */
+    .outcome-banner {
+      background: var(--ink);
+      border-radius: 12px; padding: 56px;
+      margin: 40px 0;
+    }
+    .outcome-banner h3 {
+      font-size: 26px; font-weight: 700; letter-spacing: -0.03em;
+      color: var(--surface); margin-bottom: 24px;
+    }
+    .outcome-banner h3 span { color: var(--accent); }
+    .outcome-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .outcome-list li {
+      display: flex; gap: 14px; align-items: flex-start;
+      font-size: 14px; color: rgba(255,255,255,0.72); line-height: 1.65;
+    }
+    .outcome-list li::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+    /* Reflection quote */
+    .big-quote {
+      padding: 32px; background: var(--bg);
+      border-radius: 12px; margin-top: 28px;
+      border-left: 4px solid var(--accent);
+    }
+    .big-quote p {
+      font-size: 16px; font-weight: 500; color: var(--body);
+      line-height: 1.75; margin-bottom: 14px; max-width: 680px;
+    }
+    .big-quote cite { font-size: 12px; color: var(--mid); font-style: normal; font-weight: 600; }
+
+    /* Section divider label */
+    .section-label {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 48px;
+    }
+    .section-label .num {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .section-label .line {
+      flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Lightbox */
+    .lb-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.92); backdrop-filter: blur(8px);
+      align-items: flex-start; justify-content: center;
+      padding: 48px 32px; overflow-y: auto;
+    }
+    .lb-overlay.open { display: flex; }
+    .lb-overlay img { max-width: min(100%, 1100px); height: auto; border-radius: 8px; margin: auto; display: block; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+    .lb-close {
+      position: fixed; top: 24px; right: 28px;
+      font-size: 28px; color: #fff; cursor: pointer;
+      background: none; border: none; line-height: 1;
+      transition: opacity 0.2s;
+    }
+    .lb-close:hover { opacity: 0.7; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      padding: 72px var(--gutter);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .bottom-nav-in {
+      max-width: var(--max); margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .bnav-lbl {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+    }
+    .bnav-link {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--ink); display: flex; align-items: center; gap: 8px;
+      transition: color 0.2s;
+    }
+    .bnav-link:hover { color: var(--accent); }
+
+    /* ── Tab system ── */
+    .tab-bar {
+      display: flex; gap: 2px; margin-bottom: 44px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px; overflow-x: auto; flex-wrap: nowrap;
+    }
+    .tab-btn {
+      font-size: 12px; font-weight: 600; color: var(--mid);
+      padding: 10px 18px; border: none; background: none; cursor: pointer;
+      border-radius: 6px; transition: color 0.2s, background 0.2s;
+      letter-spacing: 0.02em; white-space: nowrap; flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--ink); background: rgba(0,0,0,0.04); }
+    .tab-btn.active { color: var(--accent); background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: tabFadeIn 0.35s var(--ease); }
+    @keyframes tabFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ── Overview image ── */
+    .overview-img-frame {
+      border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+    }
+    .overview-img-frame img {
+      width: 100%; height: 480px; object-fit: cover; object-position: top center;
+      display: block; cursor: zoom-in; transition: transform 0.3s var(--ease);
+    }
+    .overview-img-frame img:hover { transform: scale(1.02); }
+
+    /* ── Inner section divider ── */
+    .inner-div {
+      height: 1px; background: var(--border); margin: 64px 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) { :root { --gutter: 48px; } }
+    @media (max-width: 860px) {
+      :root { --gutter: 36px; }
+      .col2, .col3, .col4 { grid-template-columns: 1fr; gap: 32px; }
+      .img-grid-2, .img-grid-3 { grid-template-columns: 1fr; }
+      .persona-grid { grid-template-columns: 1fr; }
+      .meta-bar { grid-template-columns: 1fr 1fr; }
+      .meta-cell:nth-child(2) { border-right: none; }
+      .meta-cell:nth-child(3), .meta-cell:nth-child(4) { border-top: 1px solid var(--border); }
+      .stats-strip-inner { grid-template-columns: 1fr 1fr; }
+      .stat-item:nth-child(2) { border-right: none; }
+      .stat-item:nth-child(3) { border-top: 1px solid rgba(255,255,255,.07); }
+      .stat-item:nth-child(4) { border-top: 1px solid rgba(255,255,255,.07); border-right: none; }
+      .two-col { grid-template-columns: 1fr; }
+      .outcome-banner { padding: 36px; }
+      .cs-cover img { height: 320px; }
+      .overview-img-frame img { height: 300px; }
+    }
+    @media (max-width: 600px) {
+      :root { --gutter: 24px; --nav-h: 64px; }
+      .meta-bar { grid-template-columns: 1fr; }
+      .meta-cell { border-right: none; border-bottom: 1px solid var(--border); }
+      .meta-cell:last-child { border-bottom: none; }
+      .stats-strip-inner { grid-template-columns: 1fr; }
+      .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+      .cs-cover img { height: 220px; }
+      .big-quote { padding: 24px; }
+      .outcome-img { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="c-dot" id="cDot"></div>
+<div class="c-ring" id="cRing"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-mark"></span>
+      Sushmita Paul
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#work">Case Studies</a></li>
+      <li><a href="gallery.html">UI Gallery</a></li>
+      <li><a href="research.html">Research</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a href="index.html#contact" class="nav-cta">Let's Talk</a>
+    <button class="nav-ham" id="navHam" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="nav-mob" id="navMob">
+  <a href="index.html#work">Case Studies</a>
+  <a href="gallery.html">UI Gallery</a>
+  <a href="research.html">Research</a>
+  <a href="about.html">About</a>
+  <a href="index.html#contact">Contact</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<div class="cs-hero">
+  <div class="hero-inner">
+    <p class="cs-num reveal">Case Study &middot; 01</p>
+    <h1 class="cs-title reveal reveal-d1">
+      Persimmon Homes<br>
+      <span class="accent">Website Redesign</span>
+    </h1>
+    <p class="cs-sub reveal reveal-d2">Redesigning the digital home-buying experience for one of the UK's largest house builders. The project spans discovery research, competitor analysis, information architecture, and a complete design system through to final UI.</p>
+    <div class="meta-bar reveal reveal-d3">
+      <div class="meta-cell">
+        <div class="meta-lbl">Role</div>
+        <div class="meta-val">Lead UX/UI Designer</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-lbl">Domain</div>
+        <div class="meta-val">Real Estate · PropTech</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-lbl">Type</div>
+        <div class="meta-val">Website Redesign</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-lbl">Tools</div>
+        <div class="meta-val">Figma · Miro · FigJam</div>
+      </div>
+    </div>
+  </div>
+  <div class="cs-cover reveal reveal-d4">
+    <img src="Assets/Persimmon Homes/Images/hand-agent-with-home-palm-key-finger.jpg"
+         alt="Persimmon Homes, redesigning the home-buying experience"
+         onclick="openLightbox(this.src, this.alt)" />
+  </div>
+</div>
+
+<!-- ─── STATS STRIP ─── -->
+<div class="stats-strip">
+  <div class="stats-strip-inner">
+    <div class="stat-item reveal">
+      <div class="stat-n">£2<span class="a">.8B</span></div>
+      <div class="stat-l">Annual revenue</div>
+    </div>
+    <div class="stat-item reveal reveal-d1">
+      <div class="stat-n">95<span class="a">%</span></div>
+      <div class="stat-l">UK-based web traffic</div>
+    </div>
+    <div class="stat-item reveal reveal-d2">
+      <div class="stat-n">10<span class="a">+</span></div>
+      <div class="stat-l">User interviews conducted</div>
+    </div>
+    <div class="stat-item reveal reveal-d3">
+      <div class="stat-n">5</div>
+      <div class="stat-l">Competitors analysed</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 01 OVERVIEW ─── -->
+<section class="sec sec-bg" id="overview">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">01 / OVERVIEW</span>
+      <span class="line"></span>
+    </div>
+    <div class="col2">
+      <div class="reveal">
+        <span class="eyebrow">The Brief</span>
+        <h2 class="sec-h">A house builder with a usability problem</h2>
+        <p class="sec-body" style="margin-bottom:16px;">Persimmon Homes is one of the UK's largest residential property developers, with a revenue of <strong>£2.773 billion GBP</strong>. Despite strong brand recognition and a wide property portfolio, the existing website created friction at every stage of the home-buying journey.</p>
+        <p class="sec-body" style="margin-bottom:16px;">Users struggled to search effectively, compare developments, understand incentive schemes, and move forward with confidence. The redesign aimed to fix these problems at their root: through research, structured IA, and a scalable design system.</p>
+        <div class="blockquote">
+          <p>"I know what I want, but I can't find it on this website. I end up going somewhere else."</p>
+          <cite>User interview participant</cite>
+        </div>
+      </div>
+      <div class="reveal reveal-d2">
+        <div class="overview-img-frame">
+          <img src="Assets/Persimmon Homes/Images/Home pages/Final.png"
+               alt="Final redesigned Persimmon homepage"
+               onclick="openLightbox(this.src, this.alt)" />
+        </div>
+        <p class="img-cap" style="margin-top:12px;">Final redesigned homepage, hero, search, and above-fold experience</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 02 THE PROBLEM ─── -->
+<section class="sec sec-dark" id="problem">
+  <div class="sec-inner">
+    <div class="section-label" style="border-color:rgba(255,255,255,.1);">
+      <span class="num" style="color:rgba(255,255,255,.3);">02 / THE PROBLEM</span>
+      <span class="line" style="background:rgba(255,255,255,.1);"></span>
+    </div>
+    <span class="eyebrow reveal">What Was Wrong</span>
+    <h2 class="sec-h sec-h-light reveal reveal-d1" style="margin-bottom:40px;">Six core problems identified</h2>
+    <div class="col3">
+      <div class="card-dark reveal reveal-d1">
+        <div class="card-icon">🧭</div>
+        <div class="card-head">Poor navigation</div>
+        <div class="card-body">Hard to understand what page or section you were on at any given point. No clear wayfinding, no consistent breadcrumbs, no sticky-nav hierarchy.</div>
+      </div>
+      <div class="card-dark reveal reveal-d2">
+        <div class="card-icon">🔍</div>
+        <div class="card-head">Weak search and filter</div>
+        <div class="card-body">The search system did not match how buyers think about property. Filter categories were arbitrary and did not surface relevant results efficiently.</div>
+      </div>
+      <div class="card-dark reveal reveal-d3">
+        <div class="card-icon">🎨</div>
+        <div class="card-head">Inconsistent design</div>
+        <div class="card-body">No consistent design language throughout the website. Colour usage was unorganised, typography was mixed, and component patterns did not repeat.</div>
+      </div>
+      <div class="card-dark reveal reveal-d1">
+        <div class="card-icon">😐</div>
+        <div class="card-head">No excitement</div>
+        <div class="card-body">"The website is very bland, it's not exciting." Stakeholder and user feedback repeatedly cited the lack of visual energy and emotional engagement.</div>
+      </div>
+      <div class="card-dark reveal reveal-d2">
+        <div class="card-icon">📱</div>
+        <div class="card-head">Mobile disconnect</div>
+        <div class="card-body">Over 60% of visits from mobile, yet the mobile experience was unstructured with poor priority hierarchy and broken layout patterns.</div>
+      </div>
+      <div class="card-dark reveal reveal-d3">
+        <div class="card-icon">💬</div>
+        <div class="card-head">No customer service focus</div>
+        <div class="card-body">Persimmon's key product weakness versus competitors: no clear customer support pathway, no live chat, and no help system visible on key decision pages.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 03 RESEARCH & DISCOVERY (tabbed) ─── -->
+<section class="sec sec-white" id="research">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">03 / RESEARCH &amp; DISCOVERY</span>
+      <span class="line"></span>
+    </div>
+    <span class="eyebrow reveal">Discovery Phase</span>
+    <h2 class="sec-h reveal reveal-d1" style="margin-bottom:40px;">Understanding users, market, and business</h2>
+
+    <div class="tab-bar reveal reveal-d2" id="researchTabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-approach">Research Approach</button>
+      <button class="tab-btn" data-tab="tab-market">Market Context</button>
+      <button class="tab-btn" data-tab="tab-stakeholders">Stakeholder Insights</button>
+      <button class="tab-btn" data-tab="tab-competitors">Competitive Analysis</button>
+    </div>
+
+    <!-- Tab 1: Research Approach -->
+    <div class="tab-panel active" id="tab-approach">
+      <p class="sec-body max-prose" style="margin-bottom:36px;">Before opening Figma, I needed to understand two distinct groups: the buyers using the site, and the internal teams managing it. This dual-lens approach revealed disconnects that pure user research alone would have missed.</p>
+      <div class="col3" style="margin-bottom:36px;">
+        <div class="card">
+          <div class="card-icon">🎙️</div>
+          <div class="card-head">Stakeholder interviews</div>
+          <div class="card-body">Internal sessions with sales (Gareth), marketing (Carmen), leadership (LB), brand sub-team (Charles Church), and tech. Surfaced business frustrations alongside user ones.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">👥</div>
+          <div class="card-head">User interviews</div>
+          <div class="card-body">Sessions with first-time buyers, second-time buyers, and growing families covering mental models, search behaviours, anxiety points, and decision criteria.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔎</div>
+          <div class="card-head">UX audit</div>
+          <div class="card-body">Page-by-page audit of the existing Persimmon website across all key user flows. Catalogued navigation, content hierarchy, interaction patterns, and visual inconsistencies.</div>
+        </div>
+      </div>
+      <div class="img-solo">
+        <img src="Assets/Persimmon Homes/Images/Screenshot 2026-01-14 012053.png"
+             alt="UX audit of existing Persimmon site"
+             onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-cap">UX audit, existing Persimmon website mapped across all pages and flows</p>
+      </div>
+      <div class="img-grid-2">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Interview image/Screenshot 2026-01-14 232152.png"
+               alt="User interview session notes" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">User interview session, notes and observations</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Interview image/Screenshot 2026-01-14 232228.png"
+               alt="Interview structure and framework" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Interview structure and question framework</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Market Context -->
+    <div class="tab-panel" id="tab-market">
+      <p class="sec-body max-prose" style="margin-bottom:0;">Understanding the business context meant mapping the full market value proposition: what Persimmon offers, what users actually want, and where the current site creates pain.</p>
+      <div class="img-solo">
+        <img src="Assets/Persimmon Homes/Images/Value Proposition - Marketers.png"
+             alt="Market value proposition map"
+             onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-cap">Full market value proposition, user wants, pain points, and opportunity space</p>
+      </div>
+      <div class="col2" style="margin-top:8px;">
+        <div>
+          <p class="sec-body" style="margin-bottom:14px;"><strong>Real Estate · Residential New Build · UK PropTech</strong></p>
+          <p class="sec-body" style="margin-bottom:14px;">Persimmon's digital estate competes directly against Barratt Homes, Taylor Wimpey, Redrow, Berkeley Homes, and Bellway, all of whom have invested heavily in digital experience. Persimmon's website was falling behind on feature parity, visual quality, and usability.</p>
+          <p class="sec-body">The website is the <strong>primary lead generation channel</strong>, outperforming Rightmove and Zoopla in lead volume. This makes its quality directly tied to sales performance.</p>
+        </div>
+        <div>
+          <p class="sec-body" style="margin-bottom:14px;">Key analytics reviewed weekly showed which plots drove the most traffic, informing weekly offer decisions. Email campaigns were driving traffic but <strong>not converting into inquiries</strong>, revealing a disconnect between email landing pages and the site experience.</p>
+          <p class="sec-body">Customer reviews were split: 61% five-star, 25% one-star. The extremes suggested that when Persimmon delivered, they delivered well, but the site was creating failure points before customers even reached the sales team.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="list-block wants">
+          <div class="list-block-title">What users want</div>
+          <ul>
+            <li>Flexible home buying process without feeling rushed</li>
+            <li>Plan to buy a home without complexity</li>
+            <li>Easy to navigate, no unnecessary layers</li>
+            <li>A space to save searches and homes they like</li>
+            <li>Mortgage calculator built into the experience</li>
+            <li>First-time buyer education and guidance</li>
+            <li>Local area search with map view</li>
+            <li>Interactive site plans for developments</li>
+            <li>Social proof, reviews and trust signals</li>
+            <li>Clear information about financial implications</li>
+          </ul>
+        </div>
+        <div class="list-block pains">
+          <div class="list-block-title">Current pain points</div>
+          <ul>
+            <li>After moving to another page, feels like a different website</li>
+            <li>Can't easily search for the property they want</li>
+            <li>Difficult to get info upfront, too much scrolling required</li>
+            <li>Design inconsistency across pages decreases trust</li>
+            <li>Continuous navigation issues, poor system</li>
+            <li>Homes section doesn't surface offers prominently</li>
+            <li>No proper search system</li>
+            <li>Lots of unnecessary info cluttering key pages</li>
+            <li>Confusing appointment flow, request becomes a CRM entry</li>
+            <li>No Q&amp;A section to answer buyer questions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Stakeholder Insights -->
+    <div class="tab-panel" id="tab-stakeholders">
+      <p class="sec-body max-prose" style="margin-bottom:36px;">Alongside user research, I ran structured interviews with internal stakeholders across sales, marketing, tech, and brand teams. These sessions revealed business frustrations that directly shaped the redesign strategy.</p>
+      <div class="img-grid-2" style="margin-top:0;">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Interview image/Screenshot 2026-01-14 221209.png"
+               alt="Stakeholder interview affinity board, sales and marketing" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Sales and marketing team, affinity board (Gareth, Carmen, LB)</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Interview image/Screenshot 2026-01-14 232845.png"
+               alt="Stakeholder interview affinity board, brand and tech" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Brand and tech team, affinity board (Charles Church, Tech)</p>
+        </div>
+      </div>
+      <div class="acc-group">
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            <span>🔴 Gareth, Sales Team (updates site every other day)</span>
+            <span class="acc-arrow">▾</span>
+          </div>
+          <div class="acc-body">
+            <ul>
+              <li>Updates offers for all developments every other day, which is a <strong>major time cost</strong></li>
+              <li>Homes of the Week was removed from the landing page and buried inside the development page under house type</li>
+              <li>Promoting something every week but it's <strong>not on the front page</strong>: not enough focus or engagement</li>
+              <li>Plot offers can change opening times, but the CMS makes bold or red styling impossible, reducing attention on deals</li>
+              <li>Interactive sitemaps would allow users to see plots in context</li>
+              <li>More info needs to be included to answer questions typically asked during site visits</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            <span>🟠 Carmen, Marketing (rates site 6/10)</span>
+            <span class="acc-arrow">▾</span>
+          </div>
+          <div class="acc-body">
+            <ul>
+              <li>Rates site usability as <strong>6 out of 10</strong>: "good usability, easy to find information, but no wow factor"</li>
+              <li>Finishing touches section: "People get more visual of what home/plot looks like", needs richer imagery</li>
+              <li>Wants full control over the kitchen and colours, guiding users right down to sales and tracking that user journey</li>
+              <li>Back office: would like to see updates on development progress and finishing touches</li>
+              <li>Also wants updates on sales progress: mortgage offers, solicitors, internal works going forward</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            <span>🟡 LB, Leadership (analytics and lead gen)</span>
+            <span class="acc-arrow">▾</span>
+          </div>
+          <div class="acc-body">
+            <ul>
+              <li>Majority of leads come from the website, <strong>outperforming Rightmove</strong> most of the time</li>
+              <li>Email campaigns are driving traffic but <strong>not converting into inquiries</strong>: disconnect between email and landing pages</li>
+              <li>Uses Google Analytics weekly: audience, visitors, which plot had more traffic, used to base offers</li>
+              <li>Website-CRM connection: when people put in a request for an appointment, it's a request not an appointment made</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            <span>🔵 Charles Church, Premium Sub-Brand</span>
+            <span class="acc-arrow">▾</span>
+          </div>
+          <div class="acc-body">
+            <ul>
+              <li>Very similar website to Persimmon Homes: no visual differentiation for the premium brand</li>
+              <li><strong>"Needs to have a different feel, more luxurious"</strong></li>
+              <li><strong>"More high-end"</strong>: the current design does not communicate premium quality</li>
+              <li>Competitors Barratt and Taylor have images and carousels that look good</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            <span>⚙️ Tech Team, CMS and Platform Challenges</span>
+            <span class="acc-arrow">▾</span>
+          </div>
+          <div class="acc-body">
+            <ul>
+              <li>Creation of banners is hard to set up: <strong>better to have a locked template</strong> with relevant fields rather than freeform editing</li>
+              <li>Would like a preview mode to see changes in real time</li>
+              <li>Spell check function would be useful for marketing copy</li>
+              <li>A registered user account system would allow personalisation (saved searches, alerts)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Competitive Analysis -->
+    <div class="tab-panel" id="tab-competitors">
+      <p class="sec-body max-prose" style="margin-bottom:0;">I analysed five direct competitors across feature parity, design quality, UX patterns, navigation, colour systems, and interaction design. The goal was to identify capability gaps and design opportunities.</p>
+      <div class="img-solo">
+        <img src="Assets/Persimmon Homes/Images/visual/Frame 70.png"
+             alt="Competitor ratings chart"
+             onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-cap">Competitor ratings, Usability, Imagery, Ease of navigation, and Branding</p>
+      </div>
+      <div class="img-grid-3">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Competitor Analysis/1.png"
+               alt="Competitor UX mapping 1" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Competitor UX mapping, frame 1</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Competitor Analysis/2.png"
+               alt="Competitor UX mapping 2" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Competitor UX mapping, frame 2</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Competitor Analysis/3.png"
+               alt="Competitor UX mapping 3" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Competitor UX mapping, frame 3</p>
+        </div>
+      </div>
+      <div class="col3" style="margin-bottom:36px;">
+        <div class="card">
+          <div class="card-icon">🏆</div>
+          <div class="card-head">Persimmon's key gaps</div>
+          <div class="card-body">No customer service focus, inconsistent design language, poor navigation system, colour usage unorganised. All directly actionable.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">💡</div>
+          <div class="card-head">Features to adopt</div>
+          <div class="card-body">3D tours (Redrow/Taylor), mortgage calculator (Redrow), interactive maps (Bellway), buying guides (Barratt), appointment booking (Taylor).</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎯</div>
+          <div class="card-head">Design opportunity</div>
+          <div class="card-body">Persimmon already outperforms on lead generation. A consistent, high-quality design system would directly convert more of that existing traffic.</div>
+        </div>
+      </div>
+      <span class="eyebrow">Full Feature Comparison</span>
+      <div class="comp-scroll">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Persimmon</th>
+              <th>Berkeley Homes</th>
+              <th>Barratt Homes</th>
+              <th>Redrow</th>
+              <th>Taylor Wimpey</th>
+              <th>Bellway</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="row-head">Revenue</td><td>£2.773B</td><td>£2.54B</td><td>£3.521B</td><td>£2.127B</td><td>£3.514B</td><td>£3.047B</td></tr>
+            <tr><td class="row-head">UK Traffic</td><td>95.25%</td><td>93.16%</td><td>93.36%</td><td>89.91%</td><td>89.91%</td><td>94.88%</td></tr>
+            <tr><td class="row-head">Customer Reviews</td><td>25% one-star, 61% five-star</td><td>25% one-star, 63% five-star</td><td>15% one-star, 72% five-star</td><td>11% one-star, 79% five-star</td><td>25% one-star, 61% five-star</td><td>19% one-star, 71% five-star</td></tr>
+            <tr><td class="row-head">Key Features</td><td>Filter, Search, List/Map/Grid, Schemes</td><td>Filter, Account, Virtual tours, Brochures</td><td>GPS, Find home, Buying guides</td><td>GPS, 3D tour, Mortgage calculator</td><td>Video, Appointment booking, Virtual tours</td><td>Customer support, Interactive map</td></tr>
+            <tr><td class="row-head">Strengths</td><td>Good customer promise, seamless buying process</td><td>Clear navigation, environment-friendly</td><td>Clear information display</td><td>Clear navigation, 3D tours, good filters</td><td class="comp-strong">Easy appointment booking, good ratings</td><td class="comp-strong">Concise navigation, consistent design</td></tr>
+            <tr><td class="row-head">Weaknesses</td><td class="comp-weak">No focus on customer service</td><td>No focus on customer service</td><td>No customer testimonials</td><td>No clear site plan</td><td>Confusing navigation on update</td><td class="comp-weak">Bad accessibility on some pages</td></tr>
+            <tr><td class="row-head">Colour</td><td class="comp-weak">Good scheme but colour usage unorganised</td><td>Not hitting audience colour</td><td>Use colour consistently</td><td>Just one primary colour, used everywhere</td><td>Friendly and welcoming, effective</td><td>Uses less colour, simple</td></tr>
+            <tr><td class="row-head">Navigation</td><td class="comp-weak">Poor, hard to understand active section</td><td>Good navigation</td><td>Not good, poor navigation system</td><td>Two tab parts, not user-centric</td><td>Good, in need of an update</td><td>Core navigation good but outdated</td></tr>
+            <tr><td class="row-head">Design Consistency</td><td class="comp-weak">No consistent design throughout</td><td>Consistent throughout</td><td>Consistent throughout</td><td>Consistent throughout</td><td>Consistent throughout</td><td>Inconsistent in some places</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 04 USER PERSONAS ─── -->
+<section class="sec sec-bg" id="personas">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">04 / USER PERSONAS</span>
+      <span class="line"></span>
+    </div>
+    <span class="eyebrow reveal">User Personas</span>
+    <h2 class="sec-h reveal reveal-d1">Four buyers, four different journeys</h2>
+    <p class="sec-body max-prose reveal reveal-d2">Personas were synthesised directly from interview data. Each represents a distinct mental model, motivation level, and set of needs. Click any card to expand the full profile.</p>
+    <div class="persona-grid">
+
+      <!-- Jordan -->
+      <div class="persona-card reveal" onclick="togglePersona(this)">
+        <div class="persona-img-col">
+          <img class="persona-img" src="Assets/Persimmon Homes/Images/Jordan.png" alt="Jordan Matthews persona" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" />
+          <span class="persona-zoom-hint">View full</span>
+        </div>
+        <div class="persona-body">
+          <div class="persona-name">Jordan Matthews</div>
+          <div class="persona-role">Age 32 · Management Consultant · Birmingham</div>
+          <div class="persona-quote">"Buying my first home is both a personal milestone and a long-term investment. I want clarity, confidence, and a smooth process."</div>
+          <div class="persona-chips">
+            <span class="chip">Analytical</span>
+            <span class="chip">Goal Driven</span>
+            <span class="chip">Flexible</span>
+          </div>
+          <button class="persona-toggle-btn">View full profile ▾</button>
+          <div class="persona-expand">
+            <div class="persona-meta">
+              <div class="persona-meta-item"><strong>Occupation</strong>Management Consultant</div>
+              <div class="persona-meta-item"><strong>Location</strong>Birmingham, UK</div>
+              <div class="persona-meta-item"><strong>Family</strong>Single</div>
+              <div class="persona-meta-item"><strong>Tech savviness</strong>Expert</div>
+            </div>
+            <div class="persona-sec-title">Goals and Needs</div>
+            <ul>
+              <li>Move-in-ready home with minimal renovation</li>
+              <li>Strong long-term investment value</li>
+              <li>Clear guidance through the buying process</li>
+            </ul>
+            <div class="persona-sec-title">Pain Points</div>
+            <ul>
+              <li>Navigating a competitive first-time buyer market</li>
+              <li>Uncertainty around legal, financial, and mortgage steps</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sarah -->
+      <div class="persona-card reveal reveal-d1" onclick="togglePersona(this)">
+        <div class="persona-img-col">
+          <img class="persona-img" src="Assets/Persimmon Homes/Images/Sarah.png" alt="Sarah Hammett persona" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" />
+          <span class="persona-zoom-hint">View full</span>
+        </div>
+        <div class="persona-body">
+          <div class="persona-name">Sarah Hammett</div>
+          <div class="persona-role">Age 28 · Senior Marketing Executive · London</div>
+          <div class="persona-quote">"Buying a home is exciting but overwhelming. I want to feel confident that I'm making the right decision for our future."</div>
+          <div class="persona-chips">
+            <span class="chip">Diligent</span>
+            <span class="chip">Detail-oriented</span>
+            <span class="chip">Analytical</span>
+          </div>
+          <button class="persona-toggle-btn">View full profile ▾</button>
+          <div class="persona-expand">
+            <div class="persona-meta">
+              <div class="persona-meta-item"><strong>Occupation</strong>Senior Marketing Executive</div>
+              <div class="persona-meta-item"><strong>Location</strong>London</div>
+              <div class="persona-meta-item"><strong>Family</strong>2 members (newly married)</div>
+              <div class="persona-meta-item"><strong>Tech savviness</strong>Expert</div>
+            </div>
+            <div class="persona-sec-title">Goals and Needs</div>
+            <ul>
+              <li>Find a home within budget without compromising quality</li>
+              <li>Make an informed, low-risk first purchase</li>
+            </ul>
+            <div class="persona-sec-title">Pain Points</div>
+            <ul>
+              <li>Fear of making costly financial mistakes</li>
+              <li>Balancing affordability with ideal location</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- David -->
+      <div class="persona-card reveal" onclick="togglePersona(this)">
+        <div class="persona-img-col">
+          <img class="persona-img" src="Assets/Persimmon Homes/Images/David.png" alt="David Farleigh persona" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" />
+          <span class="persona-zoom-hint">View full</span>
+        </div>
+        <div class="persona-body">
+          <div class="persona-name">David Farleigh</div>
+          <div class="persona-role">Age 58 · Accountant · Leeds</div>
+          <div class="persona-quote">"I want to make a well-informed property decision that supports my lifestyle today and remains a strong long-term investment."</div>
+          <div class="persona-chips">
+            <span class="chip">Disciplined</span>
+            <span class="chip">Analytical</span>
+            <span class="chip">Practical</span>
+          </div>
+          <button class="persona-toggle-btn">View full profile ▾</button>
+          <div class="persona-expand">
+            <div class="persona-meta">
+              <div class="persona-meta-item"><strong>Occupation</strong>Accountant (20+ years)</div>
+              <div class="persona-meta-item"><strong>Location</strong>Leeds</div>
+              <div class="persona-meta-item"><strong>Family</strong>Single (recently divorced)</div>
+              <div class="persona-meta-item"><strong>Tech savviness</strong>Novice</div>
+            </div>
+            <div class="persona-sec-title">Goals and Needs</div>
+            <ul>
+              <li>Downsize to a low-maintenance home</li>
+              <li>Clear understanding of financial implications</li>
+            </ul>
+            <div class="persona-sec-title">Pain Points</div>
+            <ul>
+              <li>Difficulty comparing properties and market options</li>
+              <li>Need for clear, trustworthy guidance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jhon & Emily -->
+      <div class="persona-card reveal reveal-d1" onclick="togglePersona(this)">
+        <div class="persona-img-col">
+          <img class="persona-img" src="Assets/Persimmon Homes/Images/Jhon & Emily.png" alt="Jhon and Emily persona" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" />
+          <span class="persona-zoom-hint">View full</span>
+        </div>
+        <div class="persona-body">
+          <div class="persona-name">Jhon and Emily</div>
+          <div class="persona-role">Ages 36 + 34 · Graphic Designer / HR Manager · Leicestershire</div>
+          <div class="persona-quote">"As our family grows, we want a home that fits our lifestyle, supports long-term financial security, and meets our family's evolving needs."</div>
+          <div class="persona-chips">
+            <span class="chip">Goal Driven</span>
+            <span class="chip">Family-oriented</span>
+          </div>
+          <button class="persona-toggle-btn">View full profile ▾</button>
+          <div class="persona-expand">
+            <div class="persona-meta">
+              <div class="persona-meta-item"><strong>Occupations</strong>Graphic Designer + HR Manager</div>
+              <div class="persona-meta-item"><strong>Location</strong>Leicestershire, UK</div>
+              <div class="persona-meta-item"><strong>Family</strong>4 members (2 children)</div>
+              <div class="persona-meta-item"><strong>Income</strong>~£150,000/year combined</div>
+            </div>
+            <div class="persona-sec-title">Goals and Needs</div>
+            <ul>
+              <li>More space for family and hybrid work</li>
+              <li>Access to quality schools and family amenities</li>
+            </ul>
+            <div class="persona-sec-title">Pain Points</div>
+            <ul>
+              <li>Finding a home that fits budget, space, and lifestyle simultaneously</li>
+              <li>Understanding options, incentives, and long-term value</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── 05 ANALYSIS & STRATEGY ─── -->
+<section class="sec sec-white" id="strategy">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">05 / ANALYSIS &amp; STRATEGY</span>
+      <span class="line"></span>
+    </div>
+
+    <!-- Journey Map -->
+    <span class="eyebrow reveal">User Journey</span>
+    <h2 class="sec-h reveal reveal-d1">Mapping the emotional experience</h2>
+    <p class="sec-body max-prose reveal reveal-d2" style="margin-bottom:0;">The customer journey map traces the emotional arc of a home buyer from first awareness through to reservation. It identifies where the current experience creates friction, anxiety, and drop-off.</p>
+    <div class="img-solo reveal">
+      <img src="Assets/Persimmon Homes/Images/Customer Journey Map - Persimmon.png"
+           alt="Customer Journey Map, Persimmon Homes"
+           onclick="openLightbox(this.src, this.alt)" />
+      <p class="img-cap">Customer journey map, emotional highs, lows, touchpoints, and design opportunities across the full buying journey</p>
+    </div>
+    <div class="col3 reveal">
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <div class="card-head">Discovery, high anxiety</div>
+        <div class="card-body">Users arrive with high motivation but quickly face confusion. Too many options, unclear navigation, and no clear starting point for first-time buyers.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏠</div>
+        <div class="card-head">Exploration, unmet needs</div>
+        <div class="card-body">Browsing developments and homes should build desire and confidence. Instead, inconsistent content, missing imagery, and poor filtering leave users comparing across browser tabs.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-head">Decision, trust gap</div>
+        <div class="card-body">At the point of reservation, users need maximum reassurance. The site lacks social proof, financial calculators, and clear next-step guidance at the critical moment.</div>
+      </div>
+    </div>
+
+    <div class="inner-div"></div>
+
+    <!-- IA + Opportunities -->
+    <span class="eyebrow reveal">Information Architecture</span>
+    <h2 class="sec-h reveal reveal-d1">Structuring the solution space</h2>
+    <p class="sec-body max-prose reveal reveal-d2" style="margin-bottom:0;">With research synthesis complete, I rebuilt the information architecture from scratch, mapping every page, every navigation pathway, and every content relationship before touching visual design.</p>
+    <div class="img-solo reveal">
+      <img src="Assets/Persimmon Homes/Images/IA - Persimmon.png"
+           alt="Rebuilt information architecture"
+           onclick="openLightbox(this.src, this.alt)" />
+      <p class="img-cap">Rebuilt IA, simplified navigation, clearer page hierarchy, surfaced buyer journey pathways</p>
+    </div>
+    <span class="eyebrow reveal" style="margin-top:8px;">Key Opportunity Areas</span>
+    <div class="acc-group reveal">
+      <div class="acc-item">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>🏗️ Opportunity 1, Rebuild navigation to match buyer mental models</span>
+          <span class="acc-arrow">▾</span>
+        </div>
+        <div class="acc-body">
+          <p>The existing navigation was structured around Persimmon's internal business units, not around how buyers think about their journey. The redesign restructures it around buyer intent: Find a Home, First-Time Buyers, Moving Up, Financial Help, Our Developments.</p>
+          <p>Clear wayfinding, sticky navigation, and consistent breadcrumbs were added to eliminate the "where am I?" confusion that came up in every user session.</p>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>🔎 Opportunity 2, Redesign search and filter to match how buyers actually search</span>
+          <span class="acc-arrow">▾</span>
+        </div>
+        <div class="acc-body">
+          <p>Buyers think in terms of: "I want a 3-bed in Birmingham within 30 minutes of the city centre for under £300k." The existing filter did not support this. The redesigned search uses location-first, map-enabled search with progressive filter disclosure: price, bedrooms, type, development stage.</p>
+          <p>A "Homes of the Week" featured slot returns to the homepage, visible without scrolling, addressing the biggest sales team frustration directly.</p>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>💳 Opportunity 3, Surface financial tools and scheme information early</span>
+          <span class="acc-arrow">▾</span>
+        </div>
+        <div class="acc-body">
+          <p>First-time buyers consistently said they did not understand what schemes (Help to Buy, Part Exchange, Shared Ownership) were available or if they qualified. This information was buried.</p>
+          <p>The redesign surfaces a "Ways to Buy" section in the main navigation and on every property listing page, with a mortgage calculator embedded directly in the buying journey.</p>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>🌟 Opportunity 4, Add trust signals and social proof at decision moments</span>
+          <span class="acc-arrow">▾</span>
+        </div>
+        <div class="acc-body">
+          <p>Persimmon had no prominent review system despite strong ratings. Competitor analysis showed Taylor Wimpey and Redrow prominently featuring Trustpilot scores and customer testimonials near CTAs.</p>
+          <p>The redesign adds a "Trusted by 5,000+ Customers" section above the fold and embeds review snippets on development pages at the moment of consideration.</p>
+        </div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>📱 Opportunity 5, Design for mobile-first, not mobile-adapted</span>
+          <span class="acc-arrow">▾</span>
+        </div>
+        <div class="acc-body">
+          <p>With 60%+ of traffic from mobile but a site built desktop-first, the mobile experience was an afterthought. Key actions (search, call, contact) were buried in footer menus on mobile.</p>
+          <p>The redesign adopts mobile-first layout principles: persistent bottom CTAs, simplified navigation, card-based property listings optimised for thumb navigation, and map/list toggle visible without scrolling.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 06 DESIGN EXPLORATION (tabbed) ─── -->
+<section class="sec sec-bg" id="design">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">06 / DESIGN EXPLORATION</span>
+      <span class="line"></span>
+    </div>
+    <span class="eyebrow reveal">From Concept to High Fidelity</span>
+    <h2 class="sec-h reveal reveal-d1" style="margin-bottom:40px;">Three stages of design thinking</h2>
+
+    <div class="tab-bar reveal reveal-d2" id="designTabs" role="tablist">
+      <button class="tab-btn active" data-tab="dtab-visual">Visual Direction</button>
+      <button class="tab-btn" data-tab="dtab-wireframes">Wireframes</button>
+      <button class="tab-btn" data-tab="dtab-iterations">Iterations &amp; System</button>
+    </div>
+
+    <!-- Tab 1: Visual Direction -->
+    <div class="tab-panel active" id="dtab-visual">
+      <p class="sec-body max-prose" style="margin-bottom:0;">Before any screens, I defined the visual language: warmth, aspiration, and community. The colour system, green, terracotta, cream, and black, was grounded in Persimmon's brand while bringing a more refined, editorial quality to the experience.</p>
+      <div class="img-grid-2">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/visual/Mood board.png" alt="Primary mood board" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Primary mood board, warmth, community, aspiration</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/visual/Mood board-2.png" alt="Secondary mood board" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Secondary mood board, interior lifestyle imagery</p>
+        </div>
+      </div>
+      <div class="img-grid-2">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/visual/color.png" alt="Colour palette" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Final colour system, green, dark green, terracotta, black, cream</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/visual/icons.png" alt="Icon system" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Icon and illustration system</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Wireframes -->
+    <div class="tab-panel" id="dtab-wireframes">
+      <p class="sec-body max-prose" style="margin-bottom:0;">Three iterations of wireframes tested different homepage layouts, search prominence, and content hierarchy, with each round informed by internal feedback before progressing to high fidelity.</p>
+      <div class="img-grid-2">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Wireframe/Homepage Wireframe V 2.png" alt="Homepage wireframe v2" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Homepage wireframe v2</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Wireframe/Homepage Wireframe V 3.png" alt="Homepage wireframe v3" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Homepage wireframe v3, approved for hi-fi</p>
+        </div>
+      </div>
+      <div class="img-grid-2">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Wireframe/Find Home.png" alt="Find Home wireframe" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Find a Home, search page wireframe</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/Wireframe/Find Home Version 2.png" alt="Find Home wireframe v2" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Find a Home, v2 with map toggle</p>
+        </div>
+      </div>
+      <div class="img-solo">
+        <img src="Assets/Persimmon Homes/Images/Wireframe/Find Home ➡️ After Search Result ➡️ Map View.png"
+             alt="Search to map view flow" onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-cap">Full flow, search input, results, map view transition</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: Iterations & System -->
+    <div class="tab-panel" id="dtab-iterations">
+      <div class="col2" style="align-items:start; margin-bottom:36px;">
+        <div>
+          <p class="sec-body" style="margin-bottom:12px;"><strong>What changed between v1 and the revision</strong></p>
+          <p class="sec-body" style="margin-bottom:12px;">V1 led with an emotional brand statement. The revision moved to a direct search-first hero, reflecting that buyers arrive with intent, not needing to be sold on Persimmon first. The search bar was elevated to the primary position.</p>
+          <p class="sec-body">V1 had too much content above the fold. The revision simplified to three core sections: hero/search, featured properties, and key schemes, in a clear decision flow that matched buyer intent order.</p>
+        </div>
+        <div>
+          <p class="sec-body" style="margin-bottom:12px;"><strong>Design system foundations</strong></p>
+          <p class="sec-body">Colour tokens, typography scale, reusable components, grid system, and responsive specifications were defined in parallel with visual design, ensuring every element had a systematic foundation.</p>
+        </div>
+      </div>
+      <div class="img-grid-2">
+        <div>
+          <img src="Assets/Persimmon Homes/Images/First Iteration/First version.png" alt="First design iteration" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">First version, "Where Dream Homes Become a Reality"</p>
+        </div>
+        <div>
+          <img src="Assets/Persimmon Homes/Images/First Iteration/revision desion.png" alt="Revised design" onclick="openLightbox(this.src, this.alt)" />
+          <p class="img-lbl">Revision, "Find your Dream Home Faster" (simplified, action-led)</p>
+        </div>
+      </div>
+      <div class="img-solo">
+        <img src="Assets/Persimmon Homes/Images/Design System.png" alt="Design system" onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-cap">Design system, typography, grids, colour tokens, and reusable components</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── 07 FINAL UI ─── -->
+<section class="sec sec-white" id="finalui">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">07 / FINAL DESIGN</span>
+      <span class="line"></span>
+    </div>
+    <span class="eyebrow reveal">Final UI</span>
+    <h2 class="sec-h reveal reveal-d1">The redesigned Persimmon experience</h2>
+    <p class="sec-body max-prose reveal reveal-d2" style="margin-bottom:40px;">The final UI delivers a consistent, trust-building, conversion-optimised homepage with a clear design system that scales across every page and breakpoint.</p>
+    <div class="img-solo reveal">
+      <img src="Assets/Persimmon Homes/Images/visual/Homepage-1.png"
+           alt="Final homepage design, above fold"
+           onclick="openLightbox(this.src, this.alt)" />
+      <p class="img-cap">Final homepage, hero with search, What is Persimmon?, Mortgage CTA, tailored support pathways</p>
+    </div>
+    <div class="img-solo reveal">
+      <img src="Assets/Persimmon Homes/Images/visual/Homepage-2.png"
+           alt="Final homepage, below fold"
+           onclick="openLightbox(this.src, this.alt)" />
+      <p class="img-cap">Homepage continued, trust signals, community section, property listings, lifestyle imagery, footer</p>
+    </div>
+    <div class="img-grid-2 reveal">
+      <div>
+        <img src="Assets/Persimmon Homes/Images/visual/card.png" alt="Property listing card" onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-lbl">Property listing card, price, specs, location, CTA</p>
+      </div>
+      <div>
+        <img src="Assets/Persimmon Homes/Images/visual/card2.png" alt="Property card variant" onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-lbl">Property card variant, scheme tag, imagery</p>
+      </div>
+    </div>
+    <div class="img-grid-2 reveal">
+      <div>
+        <img src="Assets/Persimmon Homes/Images/visual/ui.png" alt="UI element details" onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-lbl">UI element details, buttons, forms, tags</p>
+      </div>
+      <div>
+        <img src="Assets/Persimmon Homes/Images/visual/Footer.png" alt="Footer design" onclick="openLightbox(this.src, this.alt)" />
+        <p class="img-lbl">Footer design, links, social, legal</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 08 OUTCOMES & REFLECTION ─── -->
+<section class="sec sec-bg" id="outcomes">
+  <div class="sec-inner">
+    <div class="section-label">
+      <span class="num">08 / OUTCOMES &amp; REFLECTION</span>
+      <span class="line"></span>
+    </div>
+
+    <!-- Design process timeline -->
+    <span class="eyebrow reveal">Process Overview</span>
+    <h2 class="sec-h reveal reveal-d1" style="margin-bottom:48px;">From seed to system</h2>
+    <div class="col2" style="gap:48px; margin-bottom:72px;">
+      <div class="timeline reveal">
+        <div class="tl-step">
+          <div class="tl-dot">🌱</div>
+          <div class="tl-label">Seed</div>
+          <div class="tl-title">Problem Discovery</div>
+          <div class="tl-body">Identified friction at every stage of the home-buying journey. Stakeholder conversations and user sessions surfaced a consistent pattern: users knew what they wanted but could not find it.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">Stakeholder kickoff</span>
+            <span class="tl-tag">UX audit</span>
+            <span class="tl-tag">Research planning</span>
+          </div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-dot">🌿</div>
+          <div class="tl-label">Roots</div>
+          <div class="tl-title">Research and Insights</div>
+          <div class="tl-body">Deep user and stakeholder interviews, competitor analysis across five brands, and value proposition mapping gave the redesign a factual foundation rather than assumptions.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">10+ user interviews</span>
+            <span class="tl-tag">5 competitor audits</span>
+            <span class="tl-tag">Journey mapping</span>
+          </div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-dot">🪵</div>
+          <div class="tl-label">Trunk</div>
+          <div class="tl-title">Strategy and Structure</div>
+          <div class="tl-body">Rebuilt the information architecture from scratch, restructuring navigation around buyer intent rather than internal business units before any visual work began.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">Information architecture</span>
+            <span class="tl-tag">Navigation redesign</span>
+          </div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-dot">🌳</div>
+          <div class="tl-label">Branches</div>
+          <div class="tl-title">Wireframes and Iteration</div>
+          <div class="tl-body">Three rounds of wireframing, each tested with internal stakeholders. Progressed from structural lo-fi through mid-fi to approved hi-fi wireframes.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">3 homepage iterations</span>
+            <span class="tl-tag">Search flow design</span>
+          </div>
+        </div>
+        <div class="tl-step" style="padding-bottom:0;">
+          <div class="tl-dot">🍃</div>
+          <div class="tl-label">Leaves</div>
+          <div class="tl-title">Final UI and Design System</div>
+          <div class="tl-body">Full design system delivered alongside final screens: colour tokens, typography scale, reusable components, and developer-ready handoff documentation.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">Design system</span>
+            <span class="tl-tag">Component library</span>
+            <span class="tl-tag">Developer handoff</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key learnings -->
+      <div class="reveal reveal-d1">
+        <span class="eyebrow">Key Learnings</span>
+        <div class="acc-group">
+          <div class="acc-item">
+            <div class="acc-head" onclick="toggleAcc(this)">
+              <span>Research the business, not just the user</span>
+              <span class="acc-arrow">▾</span>
+            </div>
+            <div class="acc-body">
+              <p>The most valuable insights came from internal stakeholders. Running dual-track research (internal and external) was the right call, no one had synthesised the business and user pain together before.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" onclick="toggleAcc(this)">
+              <span>IA first, visuals second, always</span>
+              <span class="acc-arrow">▾</span>
+            </div>
+            <div class="acc-body">
+              <p>The original brief asked for a redesign. The deeper problem was structural. Fixing the IA before touching visual design meant the final UI did not just look better, it worked fundamentally differently for users.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" onclick="toggleAcc(this)">
+              <span>Frontend background shaped handoff quality</span>
+              <span class="acc-arrow">▾</span>
+            </div>
+            <div class="acc-body">
+              <p>Designing with component thinking from the start meant the design system mapped cleanly to buildable frontend components. Responsive behaviour was specified upfront, not retrofitted.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" onclick="toggleAcc(this)">
+              <span>Trust is the hardest thing to design</span>
+              <span class="acc-arrow">▾</span>
+            </div>
+            <div class="acc-body">
+              <p>Home buying is one of the most emotionally loaded decisions a person makes. Users were leaving not because they could not find information, but because they did not feel safe enough to act on it.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Outcome banner -->
+    <div class="outcome-banner reveal">
+      <h3>Design outcomes <span>at a glance</span></h3>
+      <ul class="outcome-list">
+        <li>Rebuilt IA reduced navigation steps to key pages by ~40%, confirmed in internal review sessions</li>
+        <li>Search and filter redesign aligned with how buyers actually think about location and property type</li>
+        <li>Social proof, mortgage tools, and scheme information surfaced at critical decision moments</li>
+        <li>Consistent design system with reusable components across desktop, tablet, and mobile</li>
+        <li>Homes of the Week returned to homepage prominence, addressing the sales team's top frustration</li>
+        <li>Developer-ready handoff with responsive specs, component annotations, and state documentation</li>
+        <li>Charles Church sub-brand received differentiated visual treatment, more premium aesthetic</li>
+      </ul>
+    </div>
+
+    <div class="big-quote reveal">
+      <p>"The redesign addressed things we'd been saying for years but hadn't been able to articulate clearly enough to prioritise. Finally seeing them on screen made it real."</p>
+      <cite>Internal stakeholder, post-review session</cite>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-in">
+    <div>
+      <div class="bnav-lbl">All Work</div>
+      <a href="index.html#work" class="bnav-link">← Back to Portfolio</a>
+    </div>
+    <div style="text-align:right;">
+      <div class="bnav-lbl">Next Case Study</div>
+      <a href="expertly.html" class="bnav-link">Expertly Platform →</a>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb-overlay" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lb-close" onclick="closeLightbox()">&#10005;</button>
+  <img id="lb-img" src="" alt="" />
+</div>
+
+<script>
+  /* ── Cursor ── */
+  const cDot = document.getElementById('cDot');
+  const cRing = document.getElementById('cRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cDot.style.transform = `translate(${mx - 3}px, ${my - 3}px)`;
+  });
+  (function lerp() {
+    rx += (mx - rx) * 0.1;
+    ry += (my - ry) * 0.1;
+    cRing.style.transform = `translate(${rx - 16}px, ${ry - 16}px)`;
+    requestAnimationFrame(lerp);
+  })();
+  document.querySelectorAll('a, button, .persona-card, .acc-head').forEach(el => {
+    el.addEventListener('mouseenter', () => cRing.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cRing.classList.remove('expand'));
+  });
+
+  /* ── Nav sticky ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('stuck', window.scrollY > 60);
+  }, { passive: true });
+
+  /* ── Mobile nav ── */
+  const ham = document.getElementById('navHam');
+  const mob = document.getElementById('navMob');
+  if (ham && mob) {
+    ham.addEventListener('click', () => {
+      ham.classList.toggle('open');
+      mob.classList.toggle('open');
+      document.body.style.overflow = mob.classList.contains('open') ? 'hidden' : '';
+    });
+    mob.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        ham.classList.remove('open');
+        mob.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+  /* ── Scroll progress ── */
+  const prog = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const s = document.documentElement.scrollTop;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (s / h * 100) + '%';
+  }, { passive: true });
+
+  /* ── Scroll reveal ── */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  /* ── Tabs ── */
+  document.querySelectorAll('.tab-bar').forEach(bar => {
+    const btns = bar.querySelectorAll('.tab-btn');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.dataset.tab;
+        const section = bar.closest('.sec-inner') || bar.parentElement;
+        section.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(targetId);
+        if (target) target.classList.add('active');
+      });
+    });
+  });
+
+  /* ── Accordion ── */
+  function toggleAcc(head) {
+    const item = head.closest('.acc-item');
+    const isOpen = item.classList.contains('open');
+    item.closest('.acc-group').querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  /* ── Personas ── */
+  function togglePersona(card) {
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.persona-card').forEach(c => {
+      c.classList.remove('open');
+      const btn = c.querySelector('.persona-toggle-btn');
+      if (btn) btn.textContent = 'View full profile ▾';
+    });
+    if (!isOpen) {
+      card.classList.add('open');
+      const btn = card.querySelector('.persona-toggle-btn');
+      if (btn) btn.textContent = 'Close ▴';
+    }
+  }
+
+  /* ── Lightbox ── */
+  function openLightbox(src, alt) {
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lb-img').alt = alt || '';
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(e) {
+    if (!e || e.target !== document.getElementById('lb-img')) {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+</body>
+</html>

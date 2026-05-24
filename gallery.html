@@ -1,0 +1,703 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI Gallery | Sushmita Paul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
+
+    :root {
+      --bg:        #F7F6F4;
+      --surface:   #FFFFFF;
+      --ink:       #0C0C0C;
+      --body:      #2C2C2C;
+      --mid:       #6A6A6A;
+      --muted:     #A8A8A4;
+      --border:    #E4E3DF;
+      --border-md: #C8C7C2;
+      --accent:    #E07030;
+      --accent-lt: #FEF1E7;
+      --dark:      #111111;
+      --nav-h:     72px;
+      --max:       1280px;
+      --gutter:    80px;
+      --ease:      cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-std:  cubic-bezier(0.4, 0, 0.2, 1);
+      --cat-landing: #E07030;
+      --cat-product: #1DA9A9;
+      --cat-creative: #C44569;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Cursor ── */
+    .c-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); will-change: transform; }
+    .c-ring { width: 32px; height: 32px; border: 1.5px solid rgba(255,255,255,0.22); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.3s var(--ease), height 0.3s var(--ease), border-color 0.25s; will-change: transform; }
+    .c-ring.expand { width: 52px; height: 52px; border-color: var(--accent); }
+    @media (hover: none) { .c-dot, .c-ring { display: none; } body { cursor: auto; } }
+
+    /* ── Nav ── */
+    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: var(--nav-h); display: flex; align-items: center; padding: 0 var(--gutter); border-bottom: 1px solid transparent; transition: background 0.4s var(--ease-std), border-color 0.4s; }
+    .nav.stuck { background: rgba(17,17,17,0.96); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-color: rgba(255,255,255,0.07); }
+    .nav-inner { max-width: var(--max); margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-size: 15px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .nav-logo-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; transition: transform 0.4s var(--ease); }
+    .nav-logo:hover .nav-logo-mark { transform: scale(1.5); }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); letter-spacing: 0.01em; position: relative; transition: color 0.2s; padding-bottom: 2px; }
+    .nav-links a::after { content: ''; position: absolute; left: 0; bottom: -1px; right: 0; height: 1.5px; background: #FFFFFF; transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+    .nav-links a:hover { color: #FFFFFF; }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-links a.active { color: #FFFFFF; }
+    .nav-btn { font-size: 13px; font-weight: 600; color: #FFFFFF; padding: 9px 20px; border: 1.5px solid rgba(255,255,255,0.22); border-radius: 40px; transition: background 0.25s, border-color 0.25s; }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
+    .nav-ham { display: none; flex-direction: column; gap: 5px; padding: 6px; }
+    .nav-ham span { width: 22px; height: 1.5px; background: #fff; border-radius: 2px; display: block; transition: transform 0.3s var(--ease), opacity 0.2s; }
+    .nav-ham.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-ham.open span:nth-child(2) { opacity: 0; }
+    .nav-ham.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .nav-mob { display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; background: rgba(17,17,17,0.97); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.07); z-index: 190; padding: 28px var(--gutter); flex-direction: column; gap: 20px; }
+    .nav-mob.open { display: flex; }
+    .nav-mob a { font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.7); transition: color 0.2s; }
+    .nav-mob a:hover { color: var(--accent); }
+    @media (max-width: 768px) { .nav-links, .nav-btn { display: none; } .nav-ham { display: flex; } }
+
+    /* ── Reveal ── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.75s var(--ease), transform 0.75s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.16s; }
+    .d3 { transition-delay: 0.24s; }
+
+    /* ── Hero ── */
+    .pg-hero { padding-top: calc(var(--nav-h) + 96px); padding-bottom: 72px; padding-left: var(--gutter); padding-right: var(--gutter); background: var(--dark); }
+    .pg-hero-inner { max-width: var(--max); margin: 0 auto; }
+    .pg-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 28px; display: flex; align-items: center; gap: 12px; }
+    .pg-eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--accent); opacity: 0.5; display: block; }
+    .pg-h1 { font-size: clamp(48px, 7vw, 96px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.0; color: #FFFFFF; margin-bottom: 24px; }
+    .pg-sub { font-size: 17px; line-height: 1.72; color: rgba(255,255,255,0.42); max-width: 580px; margin-bottom: 48px; }
+    .pg-meta-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .pg-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: rgba(255,255,255,0.5); padding: 8px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 40px; }
+    .pg-badge span { color: var(--accent); font-weight: 800; }
+    .pg-drib-link { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.4); padding: 8px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 40px; transition: color 0.2s, border-color 0.2s; }
+    .pg-drib-link:hover { color: #EA4C89; border-color: rgba(234,76,137,0.35); }
+
+
+    /* ── Filter ── */
+    .gallery-filter-wrap { background: #0D0D0D; padding: 40px var(--gutter) 40px; border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .gallery-filter { max-width: var(--max); margin: 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gf-btn { font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 40px; border: 1.5px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.42); transition: all 0.2s var(--ease-std); cursor: pointer; background: none; }
+    .gf-btn:hover { color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.28); }
+    .gf-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .gf-count { font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); padding: 2px 7px; border-radius: 20px; margin-left: 4px; }
+    .gf-btn.active .gf-count { background: rgba(255,255,255,0.22); color: #fff; }
+
+    /* ── Gallery grid ── */
+    .gallery-sec { background: #0D0D0D; padding: 64px var(--gutter) 100px; }
+    .gallery-inner { max-width: var(--max); margin: 0 auto; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+
+    /* ── Gallery card ── */
+    .gc-card {
+      border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: border-color 0.3s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+      cursor: pointer;
+    }
+    .gc-card:hover { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 24px 60px rgba(224,112,48,0.12); }
+
+    .gc-img-area {
+      aspect-ratio: 16/10;
+      position: relative; overflow: hidden;
+      background: #181818;
+    }
+    .gc-img-area img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+      display: block;
+      transition: transform 0.5s var(--ease);
+    }
+    .gc-card:hover .gc-img-area img { transform: scale(1.05); }
+
+    .gc-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 40%, var(--glow-color, rgba(224,112,48,0.08)) 0%, transparent 65%); opacity: 0.5; transition: opacity 0.4s; pointer-events: none; }
+    .gc-card:hover .gc-glow { opacity: 1; }
+
+    .gc-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--cat-c, var(--accent)); z-index: 2; }
+
+    .gc-cat-inner { position: absolute; top: 14px; left: 14px; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-c, var(--accent)); background: rgba(0,0,0,0.7); padding: 4px 10px; border-radius: 20px; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1); z-index: 2; }
+
+    .gc-num { position: absolute; bottom: 10px; right: 14px; font-size: 64px; font-weight: 900; color: rgba(255,255,255,0.035); letter-spacing: -0.06em; line-height: 1; user-select: none; pointer-events: none; }
+
+    .gc-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s var(--ease); flex-direction: column; gap: 8px; z-index: 3; }
+    .gc-card:hover .gc-overlay { opacity: 1; }
+    .gc-overlay-icon { font-size: 28px; color: rgba(255,255,255,0.9); }
+    .gc-overlay-label { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .gc-info { padding: 14px 18px 16px; background: #161616; border-top: 1px solid rgba(255,255,255,0.05); }
+    .gc-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-c, var(--accent)); margin-bottom: 5px; display: block; }
+    .gc-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.82); line-height: 1.4; }
+
+    .gc-card.hidden { display: none; }
+
+    /* ── Gallery CTA ── */
+    .gallery-cta { text-align: center; margin-top: 64px; }
+    .gallery-cta p { font-size: 14px; color: rgba(255,255,255,0.28); margin-bottom: 20px; }
+    .gallery-cta-btn { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #FFFFFF; padding: 14px 28px; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 4px; transition: background 0.25s, border-color 0.25s, transform 0.3s var(--ease); }
+    .gallery-cta-btn:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.35); transform: translateY(-2px); }
+
+    /* ── Lightbox ── */
+    .lb { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.96); backdrop-filter: blur(16px); align-items: center; justify-content: center; padding: 40px 80px; }
+    .lb.open { display: flex; }
+    .lb-img-wrap { position: relative; max-width: 90vw; max-height: 88vh; }
+    .lb-img-wrap img { max-width: 90vw; max-height: 88vh; width: auto; height: auto; border-radius: 6px; display: block; }
+    .lb-close { position: fixed; top: 20px; right: 24px; font-size: 22px; color: rgba(255,255,255,0.6); cursor: pointer; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; transition: background 0.2s, color 0.2s; z-index: 2001; }
+    .lb-close:hover { background: rgba(255,255,255,0.15); color: white; }
+    .lb-nav { position: fixed; top: 50%; transform: translateY(-50%); font-size: 18px; color: rgba(255,255,255,0.55); cursor: pointer; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; transition: background 0.2s, color 0.2s; z-index: 2001; }
+    .lb-nav:hover { background: rgba(255,255,255,0.16); color: white; }
+    .lb-prev { left: 20px; }
+    .lb-next { right: 20px; }
+    .lb-meta { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; }
+    .lb-meta-cat { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: rgba(224,112,48,0.12); padding: 4px 10px; border-radius: 20px; }
+    .lb-meta-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.65); }
+    .lb-meta-count { font-size: 11px; color: rgba(255,255,255,0.3); font-weight: 500; }
+
+    /* ── Footer ── */
+    footer { background: #0A0A0A; padding: 22px var(--gutter); border-top: 1px solid rgba(255,255,255,0.05); }
+    .foot-inner { max-width: var(--max); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .foot-copy, .foot-note { font-size: 12px; color: rgba(255,255,255,0.22); }
+
+    /* ── Responsive ── */
+    @media (max-width: 1100px) { :root { --gutter: 48px; } }
+    @media (max-width: 900px) {
+      :root { --gutter: 36px; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); }
+      .lb { padding: 40px 56px; }
+    }
+    @media (max-width: 620px) {
+      :root { --gutter: 24px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .lb { padding: 32px 20px; }
+      .lb-prev { left: 8px; }
+      .lb-next { right: 8px; }
+      .foot-inner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="c-dot" id="cDot"></div>
+<div class="c-ring" id="cRing"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="nav-logo-mark"></span>
+      Sushmita Paul
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#work">Case Studies</a></li>
+      <li><a href="gallery.html" class="active">UI Gallery</a></li>
+      <li><a href="research.html">Research</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a href="mailto:psushmita87@gmail.com" class="nav-btn">Get in Touch</a>
+    <button class="nav-ham" id="navHam" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-mob" id="navMob">
+  <a href="index.html#work">Case Studies</a>
+  <a href="gallery.html">UI Gallery</a>
+  <a href="research.html">Research</a>
+  <a href="about.html">About</a>
+  <a href="index.html#contact">Contact</a>
+</div>
+
+<!-- HERO -->
+<div class="pg-hero">
+  <div class="pg-hero-inner">
+    <p class="pg-eyebrow reveal">Visual Design Work</p>
+    <h1 class="pg-h1 reveal d1">UI Gallery</h1>
+    <p class="pg-sub reveal d2">14 UI explorations spanning travel, fintech, beauty, education, e-commerce, and enterprise. Each one a study in layout, hierarchy, and visual language.</p>
+    <div class="pg-meta-row reveal d3">
+      <span class="pg-badge"><span>14</span> designs showcased</span>
+      <a href="https://dribbble.com/Sushmita_paul" target="_blank" rel="noopener" class="pg-drib-link">
+        Full Dribbble Profile ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="gallery-filter-wrap">
+  <div class="gallery-filter">
+    <button class="gf-btn active" data-filter="all">All <span class="gf-count">14</span></button>
+    <button class="gf-btn" data-filter="landing">Landing Pages <span class="gf-count">8</span></button>
+    <button class="gf-btn" data-filter="product">Product UI <span class="gf-count">3</span></button>
+    <button class="gf-btn" data-filter="creative">Creative Concepts <span class="gf-count">3</span></button>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery-sec">
+  <div class="gallery-inner">
+    <div class="gallery-grid" id="galleryGrid">
+
+      <!-- 01 · Jaunt Travel -->
+      <div class="gc-card reveal" data-cat="landing" data-idx="0"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(0)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/1.png" alt="Jaunt Travel Platform Landing Page" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">01</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · Travel</span>
+          <div class="gc-title">Jaunt Travel Platform</div>
+        </div>
+      </div>
+
+      <!-- 02 · Afrofuturism -->
+      <div class="gc-card reveal d1" data-cat="creative" data-idx="1"
+           style="--cat-c:var(--cat-creative); --glow-color:rgba(196,69,105,0.1);"
+           onclick="openLb(1)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/2.png" alt="Afrofuturism Art Cultural Web Concept" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Creative Concept</div>
+          <div class="gc-num">02</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Creative · Culture &amp; Art</span>
+          <div class="gc-title">Afrofuturism Art Platform</div>
+        </div>
+      </div>
+
+      <!-- 03 · E-learn bento -->
+      <div class="gc-card reveal d2" data-cat="landing" data-idx="2"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(2)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/3.png" alt="E-learn Course Discovery Bento Layout" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">03</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · E-learning</span>
+          <div class="gc-title">E-learn Course Discovery</div>
+        </div>
+      </div>
+
+      <!-- 04 · Modern Art Gallery -->
+      <div class="gc-card reveal" data-cat="creative" data-idx="3"
+           style="--cat-c:var(--cat-creative); --glow-color:rgba(196,69,105,0.1);"
+           onclick="openLb(3)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/4.png" alt="Modern Art Gallery Web Exploration" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Creative Concept</div>
+          <div class="gc-num">04</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Creative · Art &amp; Gallery</span>
+          <div class="gc-title">Modern Art Gallery</div>
+        </div>
+      </div>
+
+      <!-- 05 · E-learn grab course -->
+      <div class="gc-card reveal d1" data-cat="landing" data-idx="4"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(4)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/5.png" alt="E-learn Platform Landing Page" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">05</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · E-learning</span>
+          <div class="gc-title">E-learn Grab Your Course</div>
+        </div>
+      </div>
+
+      <!-- 06 · Nivea -->
+      <div class="gc-card reveal d2" data-cat="product" data-idx="5"
+           style="--cat-c:var(--cat-product); --glow-color:rgba(29,169,169,0.1);"
+           onclick="openLb(5)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/6.png" alt="Nivea Skincare Product Landing Page" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Product UI</div>
+          <div class="gc-num">06</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Product UI · Beauty</span>
+          <div class="gc-title">Nivea Skincare Campaign</div>
+        </div>
+      </div>
+
+      <!-- 07 · B-ter Finance -->
+      <div class="gc-card reveal d1" data-cat="landing" data-idx="6"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(6)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/8.png" alt="B-ter Finance Platform" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">07</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · Fintech</span>
+          <div class="gc-title">B-ter Finance Platform</div>
+        </div>
+      </div>
+
+      <!-- 08 · E-learn Tutor -->
+      <div class="gc-card reveal d2" data-cat="landing" data-idx="7"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(7)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/9.png" alt="E-learn Tutor Marketplace" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">08</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · Education</span>
+          <div class="gc-title">E-learn Tutor Marketplace</div>
+        </div>
+      </div>
+
+      <!-- 09 · Skin Care -->
+      <div class="gc-card reveal" data-cat="product" data-idx="8"
+           style="--cat-c:var(--cat-product); --glow-color:rgba(29,169,169,0.1);"
+           onclick="openLb(8)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/10.png" alt="Natural Skin Care Premium UI" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Product UI</div>
+          <div class="gc-num">09</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Product UI · Skincare</span>
+          <div class="gc-title">Natural Skin Care, Premium UI</div>
+        </div>
+      </div>
+
+      <!-- 10 · Makeup Solution -->
+      <div class="gc-card reveal d1" data-cat="product" data-idx="9"
+           style="--cat-c:var(--cat-product); --glow-color:rgba(29,169,169,0.1);"
+           onclick="openLb(9)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/11.png" alt="Perfect Makeup Solution E-commerce" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Product UI</div>
+          <div class="gc-num">10</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Product UI · Beauty and Makeup</span>
+          <div class="gc-title">Perfect Makeup Solution</div>
+        </div>
+      </div>
+
+      <!-- 11 · Face Painting -->
+      <div class="gc-card reveal d2" data-cat="creative" data-idx="10"
+           style="--cat-c:var(--cat-creative); --glow-color:rgba(196,69,105,0.1);"
+           onclick="openLb(10)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/12.png" alt="Face Painting Creative Art Platform" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Creative Concept</div>
+          <div class="gc-num">11</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Creative · Art Platform</span>
+          <div class="gc-title">Face Painting Creative Hub</div>
+        </div>
+      </div>
+
+      <!-- 12 · E-commerce Shopping -->
+      <div class="gc-card reveal" data-cat="landing" data-idx="11"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(11)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/13.png" alt="Shopping E-commerce Landing" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">12</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · E-commerce</span>
+          <div class="gc-title">Elevate Your Shopping Experience</div>
+        </div>
+      </div>
+
+      <!-- 13 · QMS Life Sciences -->
+      <div class="gc-card reveal d1" data-cat="landing" data-idx="12"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(12)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/14.png" alt="QMS Life Sciences Enterprise Landing" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">13</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · Enterprise SaaS</span>
+          <div class="gc-title">QMS Life Sciences Platform</div>
+        </div>
+      </div>
+
+      <!-- 14 · FedEx Redesign -->
+      <div class="gc-card reveal d2" data-cat="landing" data-idx="13"
+           style="--cat-c:var(--cat-landing); --glow-color:rgba(224,112,48,0.1);"
+           onclick="openLb(13)">
+        <div class="gc-img-area">
+          <div class="gc-bar"></div>
+          <img src="Assets/images/UI projects/15.png" alt="FedEx Logistics Redesign Concept" loading="lazy" />
+          <div class="gc-glow"></div>
+          <div class="gc-cat-inner">Landing Page</div>
+          <div class="gc-num">14</div>
+          <div class="gc-overlay">
+            <div class="gc-overlay-icon">⤢</div>
+            <div class="gc-overlay-label">View Full Size</div>
+          </div>
+        </div>
+        <div class="gc-info">
+          <span class="gc-badge">Landing Page · Logistics</span>
+          <div class="gc-title">FedEx Logistics Redesign</div>
+        </div>
+      </div>
+
+    </div><!-- /gallery-grid -->
+
+    <div class="gallery-cta reveal">
+      <p>See more visual work on Dribbble.</p>
+      <a href="https://dribbble.com/Sushmita_paul" target="_blank" rel="noopener" class="gallery-cta-btn">
+        View Full Dribbble Profile
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <span class="foot-copy">2025 Sushmita Paul</span>
+    <span class="foot-note">Designed and built with intention.</span>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lightbox" onclick="handleLbClick(event)">
+  <button class="lb-close" onclick="closeLb()" aria-label="Close">&#10005;</button>
+  <button class="lb-nav lb-prev" onclick="prevLb(event)" aria-label="Previous">&#8592;</button>
+  <div class="lb-img-wrap">
+    <img id="lbImg" src="" alt="" />
+  </div>
+  <button class="lb-nav lb-next" onclick="nextLb(event)" aria-label="Next">&#8594;</button>
+  <div class="lb-meta">
+    <span class="lb-meta-cat" id="lbCat"></span>
+    <span class="lb-meta-title" id="lbTitle"></span>
+    <span class="lb-meta-count" id="lbCount"></span>
+  </div>
+</div>
+
+<script>
+  /* ── Gallery data ── */
+  const gallery = [
+    { src: 'Assets/images/UI projects/1.png',  title: 'Jaunt Travel Platform',          cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/2.png',  title: 'Afrofuturism Art Platform',       cat: 'Creative Concept' },
+    { src: 'Assets/images/UI projects/3.png',  title: 'E-learn Course Discovery',        cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/4.png',  title: 'Modern Art Gallery',              cat: 'Creative Concept' },
+    { src: 'Assets/images/UI projects/5.png',  title: 'E-learn Grab Your Course',        cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/6.png',  title: 'Nivea Skincare Campaign',         cat: 'Product UI' },
+    { src: 'Assets/images/UI projects/8.png',  title: 'B-ter Finance Platform',          cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/9.png',  title: 'E-learn Tutor Marketplace',       cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/10.png', title: 'Natural Skin Care Premium UI',    cat: 'Product UI' },
+    { src: 'Assets/images/UI projects/11.png', title: 'Perfect Makeup Solution',         cat: 'Product UI' },
+    { src: 'Assets/images/UI projects/12.png', title: 'Face Painting Creative Hub',      cat: 'Creative Concept' },
+    { src: 'Assets/images/UI projects/13.png', title: 'Elevate Your Shopping Experience',cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/14.png', title: 'QMS Life Sciences Platform',      cat: 'Landing Page' },
+    { src: 'Assets/images/UI projects/15.png', title: 'FedEx Logistics Redesign',        cat: 'Landing Page' },
+  ];
+  let currentIdx = 0;
+
+  function openLb(idx) {
+    currentIdx = idx;
+    const item = gallery[idx];
+    document.getElementById('lbImg').src = item.src;
+    document.getElementById('lbImg').alt = item.title;
+    document.getElementById('lbCat').textContent = item.cat;
+    document.getElementById('lbTitle').textContent = item.title;
+    document.getElementById('lbCount').textContent = (idx + 1) + ' / ' + gallery.length;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLb() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function prevLb(e) {
+    if (e) e.stopPropagation();
+    currentIdx = (currentIdx - 1 + gallery.length) % gallery.length;
+    openLb(currentIdx);
+  }
+  function nextLb(e) {
+    if (e) e.stopPropagation();
+    currentIdx = (currentIdx + 1) % gallery.length;
+    openLb(currentIdx);
+  }
+  function handleLbClick(e) {
+    if (e.target === document.getElementById('lightbox')) closeLb();
+  }
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') prevLb();
+    if (e.key === 'ArrowRight') nextLb();
+  });
+
+  /* ── Cursor ── */
+  const dot = document.getElementById('cDot'), ring = document.getElementById('cRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx - 3}px, ${my - 3}px)`;
+  }, { passive: true });
+  (function loop() {
+    rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+    ring.style.transform = `translate(${rx - 16}px, ${ry - 16}px)`;
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a, button, .gc-card, .feat-card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('expand'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
+  });
+
+  /* ── Nav sticky ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('stuck', window.scrollY > 60), { passive: true });
+
+  /* ── Mobile nav ── */
+  const ham = document.getElementById('navHam');
+  const mob = document.getElementById('navMob');
+  ham.addEventListener('click', () => {
+    ham.classList.toggle('open');
+    mob.classList.toggle('open');
+  });
+  mob.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => { ham.classList.remove('open'); mob.classList.remove('open'); });
+  });
+
+  /* ── Filter ── */
+  const filterBtns = document.querySelectorAll('.gf-btn');
+  const cards = document.querySelectorAll('.gc-card');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      cards.forEach(card => {
+        const match = filter === 'all' || card.dataset.cat === filter;
+        card.classList.toggle('hidden', !match);
+      });
+    });
+  });
+
+  /* ── Scroll reveal ── */
+  const ro = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
+  }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+</script>
+</body>
+</html>
